@@ -1,1 +1,9 @@
 *.vsidx
+*.db
+*.db-shm
+*.db-wal
+/.vs/LegalMeetingAssistant/v17/.wsuo
+/.vs/VSWorkspaceState.json
+/.vs/slnx.sqlite
+*.json
+/.vs/LegalMeetingAssistant/v17/DocumentLayout.json
