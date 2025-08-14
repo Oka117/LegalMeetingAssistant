@@ -4,8 +4,10 @@ import { LatestPost } from "~/app/_components/post";
 import { auth } from "~/server/auth";
 import { api, HydrateClient } from "~/trpc/server";
 
+import CalendarBox from "./_components/calendar";
+
 export default async function Home() {
-  const hello = await api.post.hello({ text: "from tRPC" });
+  const hello = await api.post.hello({ text: "It's LMA.\n string from tRPC" });
   const session = await auth();
 
   if (session?.user) {
@@ -14,14 +16,14 @@ export default async function Home() {
 
   return (
     <HydrateClient>
-      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#2e026d] to-[#15162c] text-white">
-        <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#15162c] to-[#15162c] text-white">
+        <div className="container flex flex-col items-center justify-center gap-50 px-4 py-16">
           <h1 className="text-5xl font-extrabold tracking-tight sm:text-[5rem]">
                     {/*  Create <span className="text-[hsl(280,100%,70%)]">T3</span> App*/}
-                      Create <span className="text-[hsl(280,100%,70%)]">LegalMeetingAssisntant </span>by T3
+                      ICT Capstone Project <span className="text-[hsl(280,100%,70%)] items-center">LegalMeetingAssisntant </span>
           </h1>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-8">
-            <Link
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-1 md:gap-8">
+            {/* <Link
               className="flex max-w-xs flex-col gap-4 rounded-xl bg-white/10 p-4 hover:bg-white/20"
               href="https://create.t3.gg/en/usage/first-steps"
               target="_blank"
@@ -42,6 +44,16 @@ export default async function Home() {
                 Learn more about Create T3 App, the libraries it uses, and how
                 to deploy it.
               </div>
+            </Link> */}
+            <Link className="flex max-w-xs flex-col gap-0 rounded-xl bg-white/10 p-4 hover:bg-white/20"
+              href="https://github.com/Oka117/LegalMeetingAssistant"
+              target="_blank"
+            >
+              <h3 className="text-2xl font-bold">Github</h3>
+              <div className="text-lg">
+                Our github repository for tracking the development
+                Now it's private. Only for group members edit & view.
+              </div>
             </Link>
           </div>
           <div className="flex flex-col items-center gap-2">
@@ -59,6 +71,27 @@ export default async function Home() {
               >
                 {session ? "Sign out" : "Sign in"}
               </Link>
+              {/* modules after log in */}
+              {session && (
+                <div>
+                  <form className="w-full max-w-md">
+                    <textarea
+                      className="w-full rounded-md border border-gray-300 p-2"
+                      rows={2}
+                      placeholder="Type your message..."
+                    />
+                    <button
+                      type="submit"
+                      className="mt-2 rounded-md bg-blue-500 px-4 py-2 text-white"
+                    >
+                      Send
+                    </button>
+                  </form>
+                  <CalendarBox />
+                </div>
+              )}
+
+
                       </div>
                       <div className="flex flex-col items-center gap-2">
                           <p className="text-2xl text-white">

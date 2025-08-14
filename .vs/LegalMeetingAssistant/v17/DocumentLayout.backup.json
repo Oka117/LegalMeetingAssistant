@@ -62,8 +62,7 @@
               "RelativeToolTip": "legal-meeting-assistant\\src\\server\\auth\\config.ts",
               "ViewState": "AgIAAB0AAAAAAAAAAAAAwDAAAAARAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003213|",
-              "WhenOpened": "2025-08-14T13:20:01.078Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-08-14T13:20:01.078Z"
             },
             {
               "$type": "Document",
@@ -73,7 +72,7 @@
               "RelativeDocumentMoniker": "legal-meeting-assistant\\.env.example",
               "ToolTip": "E:\\study\\25SP5\\INFT3042\\LegalMeetingAssistant\\Oka117\\LegalMeetingAssistant\\legal-meeting-assistant\\.env.example",
               "RelativeToolTip": "legal-meeting-assistant\\.env.example",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAfAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
               "WhenOpened": "2025-08-14T13:03:51.465Z",
               "EditorCaption": ""
@@ -88,8 +87,7 @@
               "RelativeToolTip": "legal-meeting-assistant\\src\\app\\api\\trpc\\[trpc]\\route.ts",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003213|",
-              "WhenOpened": "2025-08-14T12:50:44.443Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-08-14T12:50:44.443Z"
             },
             {
               "$type": "Document",
@@ -101,12 +99,7 @@
               "RelativeToolTip": "legal-meeting-assistant\\prisma\\schema.prisma",
               "ViewState": "AgIAAC0AAAAAAAAAAAAAADwAAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
-              "WhenOpened": "2025-08-14T12:49:09.194Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+              "WhenOpened": "2025-08-14T12:49:09.194Z"
             },
             {
               "$type": "Document",
@@ -118,8 +111,7 @@
               "RelativeToolTip": "legal-meeting-assistant\\next.config.js",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2025-08-08T00:05:57.854Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-08-08T00:05:57.854Z"
             },
             {
               "$type": "Document",
@@ -131,8 +123,7 @@
               "RelativeToolTip": "legal-meeting-assistant\\src\\app\\page.tsx",
               "ViewState": "AgIAACkAAAAAAAAAAAAAAC4AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003213|",
-              "WhenOpened": "2025-08-07T23:30:12.717Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-08-07T23:30:12.717Z"
             },
             {
               "$type": "Document",
@@ -144,8 +135,7 @@
               "RelativeToolTip": "legal-meeting-assistant\\src\\env.js",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2025-08-06T14:09:46.545Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-08-06T14:09:46.545Z"
             }
           ]
         }
