@@ -17,7 +17,7 @@ export default async function Home() {
   return (
     <HydrateClient>
       <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#15162c] to-[#15162c] text-white">
-        <div className="container flex flex-col items-center justify-center gap-50 px-4 py-16">
+        <div className="container flex flex-col items-center justify-center gap-8 px-4 py-16">
           <h1 className="text-5xl font-extrabold tracking-tight sm:text-[5rem]">
                     {/*  Create <span className="text-[hsl(280,100%,70%)]">T3</span> App*/}
                       ICT Capstone Project <span className="text-[hsl(280,100%,70%)] items-center">LegalMeetingAssisntant </span>
@@ -55,6 +55,14 @@ export default async function Home() {
                 Now it's private. Only for group members edit & view.
               </div>
             </Link>
+            <Link className="flex max-w-xs flex-col gap-0 rounded-xl bg-white/10 p-4 hover:bg-white/20"
+              href="/calendar"
+            >
+              <h3 className="text-2xl font-bold">Calendar</h3>
+              <div className="text-lg">
+                Calendar Page for development
+              </div>
+            </Link>
           </div>
           <div className="flex flex-col items-center gap-2">
             <p className="text-2xl text-white">
@@ -87,7 +95,6 @@ export default async function Home() {
                       Send
                     </button>
                   </form>
-                  <CalendarBox />
                 </div>
               )}
 
