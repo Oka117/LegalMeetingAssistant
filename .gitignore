@@ -10,3 +10,5 @@
 /.vs/LegalMeetingAssistant/copilot-chat/d86041ed/sessions/4118653b-d6de-4146-833f-c4c38dcf7d60
 .vs/LegalMeetingAssistant/v17/DocumentLayout.backup.json
 
+*.sqlite-journal
+.vs/LegalMeetingAssistant/v17/DocumentLayout.backup.json

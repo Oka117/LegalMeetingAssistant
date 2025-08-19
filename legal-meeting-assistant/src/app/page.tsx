@@ -6,6 +6,20 @@ import { api, HydrateClient } from "~/trpc/server";
 
 import CalendarBox from "./_components/calendar";
 
+import { useState } from "react";
+import { Dialog, DialogBackdrop, DialogPanel, TransitionChild } from '@headlessui/react'
+import {HomeIcon, CalendarIcon} from '@heroicons/react/24/outline';
+
+const navigation = [
+    { name: "Home", href: "/", icon: HomeIcon, current: true },
+    { name: "Calendar", href: "/calendar", icon: CalendarIcon, current: true },
+  ];
+
+const teams = [
+  { id: 1, name: 'Lawyer', href: "/" , initial:'L', current: false },
+  { id: 2, name: 'UniSA', href: "/unisa", initial:'U', current: false }
+]
+
 export default async function Home() {
   const hello = await api.post.hello({ text: "It's LMA.\n string from tRPC" });
   const session = await auth();
