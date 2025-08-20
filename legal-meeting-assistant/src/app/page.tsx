@@ -6,20 +6,6 @@ import { api, HydrateClient } from "~/trpc/server";
 
 import CalendarBox from "./_components/calendar";
 
-import { useState } from "react";
-import { Dialog, DialogBackdrop, DialogPanel, TransitionChild } from '@headlessui/react'
-import {HomeIcon, CalendarIcon} from '@heroicons/react/24/outline';
-
-const navigation = [
-    { name: "Home", href: "/", icon: HomeIcon, current: true },
-    { name: "Calendar", href: "/calendar", icon: CalendarIcon, current: true },
-  ];
-
-const teams = [
-  { id: 1, name: 'Lawyer', href: "/" , initial:'L', current: false },
-  { id: 2, name: 'UniSA', href: "/unisa", initial:'U', current: false }
-]
-
 export default async function Home() {
   const hello = await api.post.hello({ text: "It's LMA.\n string from tRPC" });
   const session = await auth();
@@ -75,6 +61,14 @@ export default async function Home() {
               <h3 className="text-2xl font-bold">Calendar</h3>
               <div className="text-lg">
                 Calendar Page for development
+              </div>
+            </Link>
+            <Link className="flex max-w-xs flex-col gap-0 rounded-xl bg-white/10 p-4 hover:bg-white/20"
+              href="/testPage"
+            >
+              <h3 className="text-2xl font-bold">mainLayout</h3>
+              <div className="text-lg">
+                TEST mainLayout page 
               </div>
             </Link>
           </div>
