@@ -10,6 +10,7 @@ import {
   HomeIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
+import styles from "./mainLayout.module.css";
 
 const navigation = [
   { name: 'Home', href: '#', icon: HomeIcon, current: true },
@@ -57,35 +58,30 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
               </TransitionChild>
 
               {/* Sidebar component*/}
-              <div className="relative flex grow flex-col gap-y-5 overflow-y-auto bg-gray-900 px-6 pb-2 ring-1 ring-white/10 dark:before:pointer-events-none dark:before:absolute dark:before:inset-0 dark:before:bg-black/10">
+              <div className={styles.desktopSidebarMobile}>
                 <div className="relative flex h-16 shrink-0 items-center">
                   <img
                     alt="Company"
                     src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Logo-unisa-portrait-blue.svg/330px-Logo-unisa-portrait-blue.svg.png?20220227073623"
-                    className="h-8 w-auto dark:hidden"
+                    className={styles.logoLight}
                   />
                   <img
                     alt="Company"
                     src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Logo-unisa-portrait-blue.svg/330px-Logo-unisa-portrait-blue.svg.png?20220227073623"
-                    className="relative h-8 w-auto not-dark:hidden"
+                    className={styles.logoDark}
                   />
                 </div>
                 <nav className="flex flex-1 flex-col">
                   <ul role="list" className="flex flex-1 flex-col gap-y-7">
                     <li>
-                      <ul role="list" className="-mx-2 space-y-1">
+                      <ul role="list" className={styles.navList}>
                         {navigation.map((item) => (
                           <li key={item.name}>
                             <a
                               href={item.href}
-                              className={classNames(
-                                item.current
-                                  ? 'bg-white/5 text-white'
-                                  : 'text-gray-400 hover:bg-white/5 hover:text-white',
-                                'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold',
-                              )}
+                              className={`${styles.navLink} ${item.current ? styles.navLinkActive : ""}`}
                             >
-                              <item.icon aria-hidden="true" className="size-6 shrink-0" />
+                              <item.icon aria-hidden="true" className={styles.icon}/>
                               {item.name}
                             </a>
                           </li>
@@ -93,20 +89,15 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                       </ul>
                     </li>
                     <li>
-                      <div className="text-xs/6 font-semibold text-gray-400">Your teams</div>
+                      <div className={styles.navSectionTitle}>Teams</div>
                       <ul role="list" className="-mx-2 mt-2 space-y-1">
                         {teams.map((team) => (
                           <li key={team.name}>
                             <a
                               href={team.href}
-                              className={classNames(
-                                team.current
-                                  ? 'bg-gray-800 text-white'
-                                  : 'text-gray-400 hover:bg-white/5 hover:text-white',
-                                'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold',
-                              )}
+                              className={`${styles.teamLink} ${team.current ? styles.teamLinkActive : ""}`}
                             >
-                              <span className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-gray-800 text-[0.625rem] font-medium text-gray-400 group-hover:border-white/20 group-hover:text-white">
+                              <span className={styles.teamBadge}>
                                 {team.initial}
                               </span>
                               <span className="truncate">{team.name}</span>
@@ -159,7 +150,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                   </ul>
                 </li>
                 <li>
-                  <div className="text-xs/6 font-semibold text-gray-400">Your teams</div>
+                  <div className="text-xs/6 font-semibold text-gray-400">Teams</div>
                   <ul role="list" className="-mx-2 mt-2 space-y-1">
                     {teams.map((team) => (
                       <li key={team.name}>

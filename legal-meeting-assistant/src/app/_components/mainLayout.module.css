@@ -1,0 +1,96 @@
+/* src/app/_components/mainLayout.module.css */
+
+.mobileTopbar {
+  @apply sticky top-0 z-40 flex items-center gap-x-6 bg-gray-900 px-4 py-4 shadow-sm sm:px-6 lg:hidden dark:shadow-none;
+}
+
+.menuButton {
+  @apply -m-2.5 p-2.5 text-gray-400 hover:text-white lg:hidden;
+}
+
+/* Desktop sidebar */
+.desktopSidebar {
+    /* "hidden bg-gray-900 lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col" */
+  @apply hidden bg-gray-900 lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col;
+}
+
+.desktopSidebarInner {
+    /* "flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 px-6 dark:border-white/10 dark:bg-black/10" */
+  @apply flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 px-6 dark:border-white/10 dark:bg-black/10;
+}
+
+/* Mobile sidebar (inside DialogPanel) */
+.desktopSidebarMobile {
+    /* "relative flex grow flex-col gap-y-5 overflow-y-auto bg-gray-900 px-6 pb-2 ring-1 ring-white/10 dark:before:pointer-events-none dark:before:absolute dark:before:inset-0 dark:before:bg-black/10" */
+  @apply relative flex grow flex-col gap-y-5 overflow-y-auto bg-gray-900 px-6 pb-2 ring-1 ring-white/10 dark:before:absolute dark:before:inset-0 dark:before:bg-black/10;
+}
+
+/* Logos */
+.logoLight {
+    /* "h-8 w-auto dark:hidden" */
+  @apply h-8 w-auto dark:hidden;
+}
+
+.logoDark {
+    /* "relative h-8 w-auto not-dark:hidden" */
+  @apply hidden h-8 w-auto dark:block;
+}
+
+/* Navigation */
+.navList {
+    /* "-mx-2 space-y-1" */
+  @apply -mx-2 space-y-1;
+}
+
+.navLink {
+    /* 'text-gray-400 hover:bg-white/5 hover:text-white',
+    'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold' */
+  @apply group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold text-gray-400 hover:bg-white/5 hover:text-white;
+}
+
+.navLinkActive {
+    /* 'bg-white/5 text-white' */
+  @apply bg-white/5 text-white;
+}
+/* Nav Team */
+.teamLink {
+    @apply group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold text-gray-400 hover:bg-white/5 hover:text-white;
+}
+.teamLinkActive {
+    @apply bg-gray-800 text-white;
+}
+
+.navSectionTitle {
+    /* "text-xs/6 font-semibold text-gray-400" */
+  @apply text-xs/6 font-semibold text-gray-400;
+}
+
+/* Team badge in list items */
+.teamBadge {
+    /* "flex size-6 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-gray-800 text-[0.625rem] font-medium text-gray-400 group-hover:border-white/20 group-hover:text-white" */
+  @apply flex size-6 shrink-0 items-center justify-center rounded-lg border border-gray-700 bg-gray-800 text-[0.625rem] font-medium text-gray-400 group-hover:text-white/20 group-hover:text-white;
+}
+
+/* Profile area (desktop footer link) */
+.profileLink {
+  @apply flex items-center gap-x-4 px-6 py-3 text-sm/6 font-semibold text-white hover:bg-white/5;
+}
+
+.profileAvatar {
+  @apply size-8 rounded-full bg-gray-800 outline -outline-offset-1 outline-white/10;
+}
+
+/* Icons */
+.icon {
+    /* "size-6 shrink-0"  */
+  @apply size-6 shrink-0;
+}
+
+/* Main content slot */
+.main {
+  @apply py-10 lg:pl-72;
+}
+
+.mainInner {
+  @apply px-4 sm:px-6 lg:px-8;
+}
