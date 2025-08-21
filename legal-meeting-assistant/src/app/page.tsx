@@ -16,13 +16,12 @@ export default async function Home() {
 
   return (
     <HydrateClient>
-      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#15162c] to-[#15162c] text-white">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#15162c] to-[#0B2366] text-white">
         <div className="container flex flex-col items-center justify-center gap-8 px-4 py-16">
-          <h1 className="text-5xl font-extrabold tracking-tight sm:text-[5rem]">
-                    {/*  Create <span className="text-[hsl(280,100%,70%)]">T3</span> App*/}
-                      ICT Capstone Project <span className="text-[hsl(280,100%,70%)] items-center">LegalMeetingAssisntant </span>
+          <h1 className="text-10xl font-extrabold tracking-tight sm:text-[5rem]">
+            ICT Capstone Project <span className="text-[hsl(200,100%,70%)] items-center">LegalMeetingAssistant</span>
           </h1>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-1 md:gap-8">
+          <div className="grid grid-cols-2 gap-40 sm:grid-cols-2 md:gap-40">
             {/* <Link
               className="flex max-w-xs flex-col gap-4 rounded-xl bg-white/10 p-4 hover:bg-white/20"
               href="https://create.t3.gg/en/usage/first-steps"
@@ -55,14 +54,14 @@ export default async function Home() {
                 Now it's private. Only for group members edit & view.
               </div>
             </Link>
-            <Link className="flex max-w-xs flex-col gap-0 rounded-xl bg-white/10 p-4 hover:bg-white/20"
+            {/* <Link className="flex max-w-xs flex-col gap-0 rounded-xl bg-white/10 p-4 hover:bg-white/20"
               href="/calendar"
             >
               <h3 className="text-2xl font-bold">Calendar</h3>
               <div className="text-lg">
                 Calendar Page for development
               </div>
-            </Link>
+            </Link> */}
             <Link className="flex max-w-xs flex-col gap-0 rounded-xl bg-white/10 p-4 hover:bg-white/20"
               href="/testPage"
             >
@@ -74,7 +73,7 @@ export default async function Home() {
           </div>
           <div className="flex flex-col items-center gap-2">
             <p className="text-2xl text-white">
-              {hello ? hello.greeting : "Loading tRPC query..."}
+              {/* {hello ? hello.greeting : "Loading tRPC query..."} */}
             </p>
 
             <div className="flex flex-col items-center justify-center gap-4">
@@ -90,33 +89,21 @@ export default async function Home() {
               {/* modules after log in */}
               {session && (
                 <div>
-                  <form className="w-full max-w-md">
-                    <textarea
-                      className="w-full rounded-md border border-gray-300 p-2"
-                      rows={2}
-                      placeholder="Type your message..."
-                    />
-                    <button
-                      type="submit"
-                      className="mt-2 rounded-md bg-blue-500 px-4 py-2 text-white"
-                    >
-                      Send
-                    </button>
-                  </form>
+                  
                 </div>
               )}
 
 
                       </div>
                       <div className="flex flex-col items-center gap-2">
-                          <p className="text-2xl text-white">
-                            This is a simple legal meeting assistant app built with T3 stack.
+                          <p className="text-1xl text-gray-500">
+                            This is a sample legal meeting assistant app built with T3 stack.
                             <br />
                           </p>
                       </div>
           </div>
 
-          {session?.user && <LatestPost />}
+          {/* {session?.user && <LatestPost />} */}
         </div>
       </main>
     </HydrateClient>

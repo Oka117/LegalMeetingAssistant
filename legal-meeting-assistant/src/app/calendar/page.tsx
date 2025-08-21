@@ -10,10 +10,10 @@ export default async function CalendarPage() {
   const session = await auth();
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#15162c] to-[#15162c] text-white">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#15162c] to-[#0B2366] text-white">
       <div className="container flex flex-col items-center justify-center gap-8 px-4 py-16">
         <h1 className="text-4xl font-extrabold tracking-tight sm:text-[4rem]">
-          Calendar <span className="text-[hsl(280,100%,70%)]">Page</span>
+          Calendar <span className="text-[hsl(200,100%,70%)]">Page</span>
         </h1>
         
         <div className="flex flex-col items-center gap-4">
