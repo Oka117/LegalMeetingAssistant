@@ -12,9 +12,9 @@ import {
 } from '@heroicons/react/24/outline'
 import styles from './mainLayout.module.css'
 const navigation = [
-  { name: 'Home', href: '#', icon: HomeIcon, current: true },
+  { name: 'Home', href: '/testPage', icon: HomeIcon, current: true },
   { name: 'Calendar', href: '/calendar', icon: CalendarIcon, current: false },
-  { name: 'Transcription STT', href: '#', icon: FolderIcon, current: false },
+  { name: 'Transcription STT', href: '/meeting', icon: FolderIcon, current: false },
   { name: 'Summarise Notes', href: '#', icon: FolderIcon, current: false },
   
 ]
@@ -27,11 +27,17 @@ const teams = [
 function classNames(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ')
 }
+
 // for fetch user data
 type UserLite = { name?: string | null; image?: string | null };
 
 export default function MainLayout({ children, user }: { children: ReactNode; user?:UserLite; }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  function isCurrent(path: string): boolean {
+    if (window === undefined) return false;
+    return window?.location?.pathname === path;
+  }
 
   return (
     <>
@@ -79,7 +85,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                             <a
                               href={item.href}
                               className={classNames(
-                                item.current
+                                isCurrent(item.href)
                                   ? styles.navLinkActive
                                   : styles.navLink
                               )}
@@ -145,7 +151,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                         <a
                           href={item.href}
                           className={classNames(
-                            item.current ? styles.navLinkActive : styles.navLink,
+                            isCurrent(item.href) ? styles.navLinkActive : styles.navLink,
                           )}
                         >
                           <item.icon aria-hidden="true" className={styles.icon} />
