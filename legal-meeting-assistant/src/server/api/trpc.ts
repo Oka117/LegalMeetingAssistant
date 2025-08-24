@@ -37,6 +37,14 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
 };
 
 /**
+ * Convenience alias for server-side callers (e.g. in Server Components):
+ *   const caller = appRouter.createCaller(await createContext());
+ */
+export async function createContext() {
+  return createTRPCContext();
+}
+
+/**
  * 2. INITIALIZATION
  *
  * This is where the tRPC API is initialized, connecting the context and transformer. We also parse
