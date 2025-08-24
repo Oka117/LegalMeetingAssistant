@@ -72,3 +72,36 @@ model VerificationToken {
 
     @@unique([identifier, token])
 }
+
+
+model Meeting {
+  id          String           @id @default(cuid())
+  title       String?
+  createdAt   DateTime         @default(now())
+  transcripts TranscriptLine[]
+  consents    Consent[]
+}
+
+model TranscriptLine {
+  id           String   @id @default(cuid())
+  meetingId    String
+  meeting      Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  speaker      String
+  text         String
+  timestampSec Int
+  createdAt    DateTime @default(now())
+
+  @@index([meetingId, timestampSec])
+}
+
+model Consent {
+  id         String   @id @default(cuid())
+  meetingId  String
+  meeting    Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  notedBy    String?
+  text       String
+  atSeconds  Int
+  createdAt  DateTime @default(now())
+
+  @@index([meetingId, createdAt])
+}
