@@ -14,7 +14,7 @@ import styles from './mainLayout.module.css'
 const navigation = [
   { name: 'Home', href: '#', icon: HomeIcon, current: true },
   { name: 'Calendar', href: '/calendar', icon: CalendarIcon, current: false },
-  { name: 'Transcription STT', href: '#', icon: FolderIcon, current: false },
+  { name: 'Transcription STT', href: '/stt', icon: FolderIcon, current: false },
   { name: 'Summarise Notes', href: '#', icon: FolderIcon, current: false },
   
 ]
