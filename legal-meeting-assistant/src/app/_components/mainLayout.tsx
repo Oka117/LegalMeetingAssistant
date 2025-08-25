@@ -10,13 +10,18 @@ import {
   FolderIcon,
   HomeIcon,
   XMarkIcon,
+  MicrophoneIcon,
 } from '@heroicons/react/24/outline'
 import styles from './mainLayout.module.css'
 const navigation = [
   { name: 'Home', href: '/testPage', icon: HomeIcon},
   { name: 'Calendar', href: '/calendar', icon: CalendarIcon},
-  { name: 'Transcription STT', href: '/transcription', icon: FolderIcon},
-  { name: 'Summarise Notes', href: '#', icon: FolderIcon},
+  { name: 'Meeting', href: '#', icon: FolderIcon,
+     children: [
+      { name: 'Transcripts',  href: '/transcription',  icon: MicrophoneIcon },
+      { name: 'Summary',   href: '#',   icon: FolderIcon },
+    ],
+  },
 
 ]
 const teams = [
@@ -56,6 +61,19 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
     return pathname === target || pathname.startsWith(`${target}/`);
   };
 
+  function isAnyChildActive(children?: { href: string }[]): boolean {
+    if (!children || children.length === 0) return false;
+    for (const child of children) {
+      if (isCurrent(child.href)) {
+        return true; 
+      }
+    }
+    return false;
+  }
+
+  const meetingItem = navigation.find(n => n.name === 'Meeting'); 
+  const [meetingOpen, setMeetingOpen] = useState<boolean>(() => isAnyChildActive(meetingItem?.children));
+
   return (
     <>
       <div>
@@ -93,12 +111,19 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                     className={styles.logoDark}
                   />
                 </div>
+
+                {/* Mutable Sidebar Icon*/}
                 <nav className={styles.navFlexCol}>
                   <ul role="list" className={styles.naviListFlex}>
                     <li>
                       <ul role="list" className={styles.navList}>
-                        {navigation.map((item) => (
-                          <li key={item.name}>
+                        {navigation.map((item) => {
+                          const hasChildren = !!(item as any).children?.length;
+                          const active = isCurrent(item.href) || isAnyChildActive((item as any).children);
+
+                          if (!hasChildren) {
+                            return (
+                              <li key={item.name}>
                             <a
                               href={item.href}
                               className={classNames(
@@ -111,7 +136,45 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                               {item.name}
                             </a>
                           </li>
-                        ))}
+                            )
+                          }
+                          const children = (item as any).children as Array<{ name: string; href: string; icon: any }>;
+                          return (
+                            <li key={item.name}>
+                              <button type="button" className={classNames(active? styles.navLinkActive: styles.navLink)}
+                              onClick={() => {setMeetingOpen(s=> !s);}}
+                              aria-expanded={meetingOpen}
+                              style = {{width: '100%', textAlign: 'left'}}
+                              >
+                                <item.icon aria-hidden="true" className={styles.icon} />
+                                {item.name}
+                                <FolderIcon aria-hidden="true" className={`${styles.FolderIcon} ${meetingOpen ? styles.FolderIconOpen : ''}`} />
+                              </button>
+                              {meetingOpen && ( 
+                                <ul className={styles.subNavList}>
+                                  {children.map((child) => {
+                                    const childActive = isCurrent(child.href);
+                                    return (
+                                      <li key={child.name}>
+                                        <a
+                                          href={child.href}
+                                          className={childActive ? styles.subNavLinkActive : styles.subNavLink}
+                                          onClick={() => {
+                                            setSidebarOpen(false);
+                                          }}
+                                        >
+                                          <child.icon aria-hidden="true" className={styles.iconSm} />
+                                          {child.name}
+                                        </a>
+                                      </li>
+                                    )
+                                  }
+                                  )}
+                                </ul>
+                              )}
+                            </li>
+                          )
+                        })}
                       </ul>
                     </li>
                     <li>
