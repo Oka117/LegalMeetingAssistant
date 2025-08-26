@@ -11,6 +11,7 @@ import {
   HomeIcon,
   XMarkIcon,
   MicrophoneIcon,
+  FolderOpenIcon,
 } from '@heroicons/react/24/outline'
 import styles from './mainLayout.module.css'
 const navigation = [
@@ -141,14 +142,19 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                           const children = (item as any).children as Array<{ name: string; href: string; icon: any }>;
                           return (
                             <li key={item.name}>
-                              <button type="button" className={classNames(active? styles.navLinkActive: styles.navLink)}
+                              <button type="button"
+                              className={classNames(active? styles.navLinkActive: styles.navLink)}
                               onClick={() => {setMeetingOpen(s=> !s);}}
                               aria-expanded={meetingOpen}
                               style = {{width: '100%', textAlign: 'left'}}
                               >
                                 <item.icon aria-hidden="true" className={styles.icon} />
                                 {item.name}
-                                <FolderIcon aria-hidden="true" className={`${styles.FolderIcon} ${meetingOpen ? styles.FolderIconOpen : ''}`} />
+                                {meetingOpen ? (
+                                  <FolderOpenIcon aria-hidden="true" className={styles.folderOpenIcon} />
+                                ) : (
+                                  <FolderIcon aria-hidden="true" className={styles.folderOpenIcon} />
+                                ) }
                               </button>
                               {meetingOpen && ( 
                                 <ul className={styles.subNavList}>
@@ -226,7 +232,70 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
               <ul role="list" className={styles.naviListFlex}>
                 <li>
                   <ul role="list" className={styles.navList}>
-                    {navigation.map((item) => (
+                    {navigation.map((item) => {
+                          const hasChildren = !!(item as any).children?.length;
+                          const active = isCurrent(item.href) || isAnyChildActive((item as any).children);
+
+                          if (!hasChildren) {
+                            return (
+                              <li key={item.name}>
+                            <a
+                              href={item.href}
+                              className={classNames(
+                                isCurrent(item.href)
+                                  ? styles.navLinkActive
+                                  : styles.navLink
+                              )}
+                            >
+                              <item.icon aria-hidden="true" className={styles.icon} />
+                              {item.name}
+                            </a>
+                          </li>
+                            )
+                          }
+                          const children = (item as any).children as Array<{ name: string; href: string; icon: any }>;
+                          return (
+                            <li key={item.name}>
+                              <button type="button"
+                              className={classNames(active? styles.navLinkActive: styles.navLink)}
+                              onClick={() => {setMeetingOpen(s=> !s);}}
+                              aria-expanded={meetingOpen}
+                              style = {{width: '100%', textAlign: 'left'}}
+                              >
+                                <item.icon aria-hidden="true" className={styles.icon} />
+                                {item.name}
+                                {meetingOpen ? (
+                                  <FolderOpenIcon aria-hidden="true" className={styles.folderOpenIcon} />
+                                ) : (
+                                  <FolderIcon aria-hidden="true" className={styles.folderOpenIcon} />
+                                ) }
+                              </button>
+                              {meetingOpen && ( 
+                                <ul className={styles.subNavList}>
+                                  {children.map((child) => {
+                                    const childActive = isCurrent(child.href);
+                                    return (
+                                      <li key={child.name}>
+                                        <a
+                                          href={child.href}
+                                          className={childActive ? styles.subNavLinkActive : styles.subNavLink}
+                                          onClick={() => {
+                                            setSidebarOpen(false);
+                                          }}
+                                        >
+                                          <child.icon aria-hidden="true" className={styles.iconSm} />
+                                          {child.name}
+                                        </a>
+                                      </li>
+                                    )
+                                  }
+                                  )}
+                                </ul>
+                              )}
+                            </li>
+                          )
+                        })}
+                    {/* {navigation.map((item) => (
                       <li key={item.name}>
                         <a
                           href={item.href}
@@ -238,7 +307,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                           {item.name}
                         </a>
                       </li>
-                    ))}
+                    ))} old bar icon*/}
                   </ul>
                 </li>
                 <li>

@@ -313,3 +313,10 @@
   height: 1.25rem;
   flex-shrink: 0;
 }
+
+.folderOpenIcon {    
+  margin-left: auto;     
+  width: 1rem;        
+  color: #9ca3af;       
+}
+
