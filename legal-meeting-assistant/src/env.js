@@ -11,12 +11,22 @@ export const env = createEnv({
       process.env.NODE_ENV === "production"
         ? z.string()
                 : z.string().optional(),
-        AUTH_DISCORD_ID: z.string().optional(),
-        AUTH_DISCORD_SECRET: z.string().optional(),
+        MICROSOFT_ENTRA_CLIENT_ID: z.string().optional(),
+        MICROSOFT_ENTRA_CLIENT_SECRET: z.string().optional(),
+        MICROSOFT_ENTRA_TENANT_ID: z.union([
+          z.string().uuid(),
+          z.literal("common"),
+          z.literal("consumers"),
+          z.literal("organizations"),  
+        ]),
+
     DATABASE_URL: z.string().url(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
+
+    // AUTH_DISCORD_ID: z.string().optional(),
+    // AUTH_DISCORD_SECRET: z.string().optional(),
   },
 
   /**
@@ -34,10 +44,14 @@ export const env = createEnv({
    */
   runtimeEnv: {
     AUTH_SECRET: process.env.AUTH_SECRET,
-    AUTH_DISCORD_ID: process.env.AUTH_DISCORD_ID,
-    AUTH_DISCORD_SECRET: process.env.AUTH_DISCORD_SECRET,
+    MICROSOFT_ENTRA_CLIENT_ID: process.env.MICROSOFT_ENTRA_CLIENT_ID,
+    MICROSOFT_ENTRA_CLIENT_SECRET: process.env.MICROSOFT_ENTRA_CLIENT_SECRET,
+    MICROSOFT_ENTRA_TENANT_ID: process.env.MICROSOFT_ENTRA_TENANT_ID,
     DATABASE_URL: process.env.DATABASE_URL,
     NODE_ENV: process.env.NODE_ENV,
+
+    // AUTH_DISCORD_ID: process.env.AUTH_DISCORD_ID,
+    // AUTH_DISCORD_SECRET: process.env.AUTH_DISCORD_SECRET,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially
