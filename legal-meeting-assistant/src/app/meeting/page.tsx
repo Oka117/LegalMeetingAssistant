@@ -10,7 +10,7 @@ export default async function STT() {
     const session = await auth();
   return (
     <MainLayout user={session?.user}>
-      <div className="rounded-lg bg-gray-300 p-6 text-black shadow-sm">
+      <div className="rounded-lg bg-gray-100 p-6 text-black shadow-sm">
         <STTWindow />
       </div>
     </MainLayout>

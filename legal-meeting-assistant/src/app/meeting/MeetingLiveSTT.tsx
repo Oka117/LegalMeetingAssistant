@@ -167,14 +167,14 @@ export default function MeetingLiveSTT({
             await flush();
             setSpeaker(e.target.value);
           }}
-          className="border rounded px-2 py-1 text-sm"
+          className="border border-gray-300 rounded-lg px-2 py-2 text-sm cursor-pointer hover:bg-gray-50"
         >
           <option>Client</option>
           <option>Lawyer</option>
         </select>
 
         <button
-          className="px-3 py-1 rounded text-sm bg-black text-white"
+          className="px-3 py-2 rounded-lg text-sm bg-gray-800 hover:bg-gray-600 text-white cursor-pointer"
           onClick={() => {
             if (!rec) return alert("This browser not support STT.");
             if (!running) {
@@ -189,7 +189,7 @@ export default function MeetingLiveSTT({
         </button>
 
         <button
-          className="px-3 py-1 rounded text-sm border"
+          className="px-3 py-2 rounded-lg text-sm border border-gray-300 hover:bg-gray-50 cursor-pointer"
           onClick={recordConsent}
         >
           Consent
@@ -199,7 +199,7 @@ export default function MeetingLiveSTT({
       </div>
 
       {/* Transcript display */}
-      <div className="h-64 overflow-auto border rounded p-2 bg-white/80 text-sm">
+      <div className="h-64 overflow-auto border border-gray-300 rounded-lg p-2 bg-white/80 text-sm">
         {lines.length === 0 && (
           <div className="text-gray-500">Press Start and speak...</div>
         )}

@@ -29,7 +29,7 @@ export default async function STTWindow() {
       <section className="space-y-2 mt-2">
         <h2 className="text-lg font-semibold">Transcript (from DB)</h2>
 
-        <div className="border rounded-lg p-3 max-h-80 overflow-auto bg-white/80">
+        <div className="border border-gray-300 rounded-lg p-3 max-h-80 overflow-auto bg-white/80">
           {(!initial?.transcripts?.length && !initial?.consents?.length) && (
             <div className="text-sm text-gray-500">No records yet.</div>
           )}
