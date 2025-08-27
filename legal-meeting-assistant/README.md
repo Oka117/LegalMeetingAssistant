@@ -27,3 +27,10 @@ You can check out the [create-t3-app GitHub repository](https://github.com/t3-os
 ## How do I deploy this?
 
 Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+
+## How to start server after update prisma schema?
+
+1. Run `npm run db:generate` to update database schema
+2. Run `npm run db:migrate` to make database migration
+3. Run `npm run dev` to start server
+4. Open `http://localhost:3000` in browser
