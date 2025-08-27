@@ -18,15 +18,15 @@ export default async function STTWindow() {
   const initial = await caller.transcript.list({ meetingId: meeting.id });
 
   return (
-    <div className="">
-      <h1 className="text-2xl font-bold">Sprint 2</h1>
+    <div className="w-1/2">
+      <h1 className="mb-4 text-4xl font-extrabold">Sprint 2</h1>
 
       {/* 工具栏：实时 STT */}
       <MeetingLiveSTT meetingId={meeting.id}>
       </MeetingLiveSTT>
 
       {/* 历史记录（DB 里存的 transcript / consent） */}
-      <section className="space-y-2">
+      <section className="space-y-2 mt-2">
         <h2 className="text-lg font-semibold">Transcript (from DB)</h2>
 
         <div className="border rounded-lg p-3 max-h-80 overflow-auto bg-white/80">
