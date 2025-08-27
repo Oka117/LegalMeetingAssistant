@@ -22,9 +22,8 @@ export default async function STTWindow() {
     <div className="">
       <h1 className="text-2xl font-bold">Sprint 2</h1>
 
-      {/* 工具栏：实时 STT + 上传录音 */}
+      {/* 工具栏：实时 STT */}
       <MeetingLiveSTT meetingId={meeting.id}>
-        <UploadRecorder meetingId={meeting.id} />
       </MeetingLiveSTT>
 
       {/* 历史记录（DB 里存的 transcript / consent） */}
