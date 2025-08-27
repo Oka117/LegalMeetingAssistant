@@ -12,7 +12,7 @@ export default async function STTWindow() {
 
   // 保证有一个 meeting，拿到它的 id
   const meeting = await caller.transcript.upsertMeeting({
-    title: "Sprint 2 – Live STT",
+    title: "Sprint 2",
   });
 
   // 取初始的 transcript 和 consents
@@ -20,7 +20,7 @@ export default async function STTWindow() {
 
   return (
     <div className="">
-      <h1 className="text-2xl font-bold">Sprint 2 – Live STT</h1>
+      <h1 className="text-2xl font-bold">Sprint 2</h1>
 
       {/* 工具栏：实时 STT + 上传录音 */}
       <MeetingLiveSTT meetingId={meeting.id}>
