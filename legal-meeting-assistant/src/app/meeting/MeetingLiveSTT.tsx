@@ -3,6 +3,11 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "~/trpc/react";
+import {
+  PauseIcon,
+  PlayIcon,
+} from '@heroicons/react/24/solid'
+
 
 // A single transcript line
 type Line = { id: string; ts: number; speaker: string; text: string; system?: boolean };
@@ -174,7 +179,8 @@ export default function MeetingLiveSTT({
         </select>
 
         <button
-          className="px-3 py-2 rounded-lg text-sm bg-gray-800 hover:bg-gray-600 text-white cursor-pointer"
+          className="flex items-center px-3 py-2 rounded-lg text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer"
+
           onClick={() => {
             if (!rec) return alert("This browser not support STT.");
             if (!running) {
@@ -185,6 +191,7 @@ export default function MeetingLiveSTT({
             }
           }}
         >
+          {running ? <PauseIcon className="w-5 h-5 mr-1" /> : <PlayIcon className="w-5 h-5 mr-1" />}
           {running ? "Stop" : "Start"}
         </button>
 
