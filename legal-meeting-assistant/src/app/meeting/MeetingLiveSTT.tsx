@@ -1,18 +1,18 @@
-// src/app/meeting/MeetingLiveSTT.tsx
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "~/trpc/react";
 import {
-  ArrowDownIcon,
   ChevronDownIcon,
   PauseIcon,
   PlayIcon,
 } from '@heroicons/react/24/solid'
 
-
 // A single transcript line
 type Line = { id: string; ts: number; speaker: string; text: string; system?: boolean };
+
+// Recording line
+type Recording = { id: string; ts: number; url: string };
 
 // Time format [MM:SS]
 function formatTime(sec: number) {
@@ -33,9 +33,11 @@ export default function MeetingLiveSTT({
   const [lines, setLines] = useState<Line[]>([]);
   const [running, setRunning] = useState(false);
   const [speaker, setSpeaker] = useState("Client");
+  const [recordings, setRecordings] = useState<Recording[]>([]);
+
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  // API call to save
+  // API calls
   const addLine = api?.transcript?.addLine?.useMutation?.() ?? { mutateAsync: async () => {} };
   const addConsent = api?.transcript?.addConsent?.useMutation?.() ?? { mutateAsync: async () => {} };
 
@@ -44,6 +46,10 @@ export default function MeetingLiveSTT({
   const bufferSpeaker = useRef<string | null>(null);
   const bufferTs = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Recorder refs
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
 
   // Browser Speech Recognition
   const rec = useMemo(() => {
@@ -77,7 +83,6 @@ export default function MeetingLiveSTT({
       console.log("addLine failed", e);
     }
 
-    // Clear buffer
     bufferText.current = "";
     bufferSpeaker.current = null;
     bufferTs.current = null;
@@ -164,12 +169,44 @@ export default function MeetingLiveSTT({
     }
   };
 
+  // ---- Recording control ----
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = recorder;
+      chunksRef.current = [];
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        const ts = Math.floor(performance.now() / 1000);
+        setRecordings((prev) => [
+          ...prev,
+          { id: crypto.randomUUID(), ts, url }
+        ]);
+      };
+
+      recorder.start();
+    } catch (err) {
+      console.error("Failed to start recording", err);
+    }
+  };
+
+  const stopRecording = () => {
+    mediaRecorderRef.current?.stop();
+    mediaRecorderRef.current = null;
+  };
+
   return (
     <section className="space-y-3">
       {/* Toolbar section */}
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative mr-1">
-
           <select
             value={speaker}
             onChange={async (e) => {
@@ -177,9 +214,7 @@ export default function MeetingLiveSTT({
               setSpeaker(e.target.value);
             }}
             className="border border-gray-300 rounded-lg py-2 pl-4 pr-8 text-sm cursor-pointer hover:bg-gray-50 appearance-none focus:outline-none focus:ring-2 focus:ring-gray-300"
-
           >
-
             <option>Client</option>
             <option>Lawyer</option>
           </select>
@@ -188,17 +223,17 @@ export default function MeetingLiveSTT({
           />
         </div>
 
-
         <button
           className="flex items-center px-3 py-2 rounded-lg text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer"
-
           onClick={() => {
             if (!rec) return alert("This browser not support STT.");
             if (!running) {
               rec.start();
+              startRecording();
               setRunning(true);
             } else {
               rec.stop();
+              stopRecording();
             }
           }}
         >
@@ -230,6 +265,19 @@ export default function MeetingLiveSTT({
         ))}
         <div ref={bottomRef} />
       </div>
+
+      {/* Recording display */}
+      {recordings.length > 0 && (
+        <div className="mt-4">
+          <h2 className="text-lg font-semibold">Recordings</h2>
+          {recordings.map(r => (
+            <div key={r.id} className="flex items-center space-x-2">
+              <span className="opacity-60">[{formatTime(r.ts)}]</span>
+              <audio controls src={r.url} className="flex-1" />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
