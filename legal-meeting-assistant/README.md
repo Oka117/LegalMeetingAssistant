@@ -34,3 +34,6 @@ Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/ver
 2. Run `npm run db:migrate` to make database migration
 3. Run `npm run dev` to start server
 4. Open `http://localhost:3000` in browser
+
+## TODO
+- [ ] Add vosk model to recognize different person's voice.
