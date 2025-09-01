@@ -2,6 +2,7 @@ import MeetingLiveSTT from "./MeetingLiveSTT";
 
 import { appRouter } from "~/server/api/root";
 import { createContext } from "~/server/api/trpc";
+import SummaryBoard from "./SummaryBoard";
 
 export const dynamic = "force-dynamic";
 
@@ -18,39 +19,47 @@ export default async function STTWindow() {
   const initial = await caller.transcript.list({ meetingId: meeting.id });
 
   return (
-    <div className="w-1/2">
-      <h1 className="mb-4 text-4xl font-extrabold">Live STT</h1>
+    <>
+    <h1 className="mb-4 text-4xl font-extrabold">Live STT</h1>
+    <div className="flex space-x-4">
+      <div className="w-1/2">
 
-      {/* 工具栏：实时 STT */}
-      <MeetingLiveSTT meetingId={meeting.id}>
-      </MeetingLiveSTT>
+        {/* 工具栏：实时 STT */}
+        <MeetingLiveSTT meetingId={meeting.id}>
+        </MeetingLiveSTT>
 
-      {/* 历史记录（DB 里存的 transcript / consent） */}
-      <section className="space-y-2 mt-2">
-        <h2 className="text-lg font-semibold">Transcript (from DB)</h2>
+        {/* 历史记录（DB 里存的 transcript / consent） */}
+        <section className="space-y-2 mt-2">
+          <h2 className="text-lg font-semibold">Transcript (from DB)</h2>
 
-        <div className="border border-gray-300 rounded-lg p-3 max-h-80 overflow-auto bg-white/80">
-          {(!initial?.transcripts?.length && !initial?.consents?.length) && (
-            <div className="text-sm text-gray-500">No records yet.</div>
-          )}
+          <div className="rounded-lg shadow-md p-3 max-h-80 overflow-auto bg-white/80">
+            {(!initial?.transcripts?.length && !initial?.consents?.length) && (
+              <div className="text-sm text-gray-500">No records yet.</div>
+            )}
 
-          {initial?.transcripts?.map((line) => (
-            <div key={line.id} className="text-sm">
-              <span className="opacity-60 mr-2">[{line.timestampSec}s]</span>
-              <span className="font-semibold mr-2">{line.speaker}:</span>
-              <span>{line.text}</span>
-            </div>
-          ))}
+            {initial?.transcripts?.map((line) => (
+              <div key={line.id} className="text-sm">
+                <span className="opacity-60 mr-2">[{line.timestampSec}s]</span>
+                <span className="font-semibold mr-2">{line.speaker}:</span>
+                <span>{line.text}</span>
+              </div>
+            ))}
 
-          {initial?.consents?.map((c) => (
-            <div key={c.id} className="text-sm text-green-700">
-              <span className="opacity-60 mr-2">[{c.atSeconds}s]</span>
-              <span className="font-semibold mr-2">System:</span>
-              <span>{c.text}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+            {initial?.consents?.map((c) => (
+              <div key={c.id} className="text-sm text-green-700">
+                <span className="opacity-60 mr-2">[{c.atSeconds}s]</span>
+                <span className="font-semibold mr-2">System:</span>
+                <span>{c.text}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+      <div className="w-1/2">
+        <SummaryBoard />
+      </div>
+      
     </div>
+    </>
   );
 }
