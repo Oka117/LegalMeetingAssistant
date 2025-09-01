@@ -206,7 +206,7 @@ export default function MeetingLiveSTT({
     <section className="space-y-3">
       {/* Toolbar section */}
       <div className="flex items-center gap-2 flex-wrap">
-        <div className="relative mr-1">
+        <div className="relative">
           <select
             value={speaker}
             onChange={async (e) => {

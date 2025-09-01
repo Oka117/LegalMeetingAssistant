@@ -20,7 +20,9 @@ export default async function STTWindow() {
 
   return (
     <>
-    <h1 className="mb-4 text-4xl font-extrabold">Live STT</h1>
+    <h1 className="mb-4 text-4xl font-extrabold">Live STT 
+      <span className="ml-4 text-lg font-normal text-gray-500">Meeting ID: {meeting.id}</span>
+    </h1>
     <div className="flex space-x-4">
       <div className="w-1/2">
 
