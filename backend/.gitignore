@@ -1,0 +1,57 @@
+# Django
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+db.sqlite3
+*.sqlite3
+*.log
+
+# Django media/static files
+/media
+/staticfiles
+/static/
+
+# Environment
+.env
+.env.*
+*.env
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Migrations
+*/migrations/*.pyc
+*/migrations/__pycache__/
+*/migrations/*.pyo
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+
+# Test & build
+build/
+dist/
+*.egg-info/
+.eggs/
+MANIFEST
+
+# pip
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Others
+*.bak
+*.tmp
