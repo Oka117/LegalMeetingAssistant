@@ -1,42 +1,45 @@
 "use client";
 
-import { useState } from 'react';
-
-// Mock meeting summary data - in production should be fetched from meeting context or API
-const mockSummaryData = {
-  bulletPoints: [
-    'Client\'s main reason for contract termination is delivery delay',
-    'Opposing counsel agreed to extend project deadline by 30 days',
-    'Both parties agreed to provide revised timeline next week',
-    'Need to prepare alternative options for breach of contract compensation clauses'
-  ],
-  sttSummary: [
-    'Meeting start time: 14:00',
-    'Participants: 3 clients, 2 from our side',
-    'Main topic: Contract execution dispute resolution',
-    'Next meeting time: Next Friday 10:00'
-  ],
-  meetingNotes: [
-    'Client concerns: Delivery quality and timeline',
-    'Our position: Willing to negotiate but need to reserve right to claim liability',
-    'Consensus reached: Phased delivery acceptance',
-    'Action item: Draft supplementary agreement'
-  ],
-  realtimeUpdates: [
-    '14:05 - Client raised delivery delay issue',
-    '14:15 - Technical team explained delay reasons',
-    '14:25 - Both parties agreed to extend delivery deadline',
-    '14:35 - Determined responsibility for drafting supplementary agreement'
-  ]
-};
+import { useState, useEffect } from 'react';
+import { ArrowPathIcon, ArrowDownTrayIcon } from '@heroicons/react/24/solid'
 
 const SummaryBoard = () => {
   const [activeTab, setActiveTab] = useState('bulletPoints');
+  // State for meeting summary data
+  const [summaryData, setSummaryData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Fetch meeting summary data from API on component mount
+  const fetchSummaryData = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('/api/meeting/summary/1');
+      if (!response.ok) {
+        throw new Error(`Failed to fetch summary: ${response.statusText}`);
+      }
+      const result = await response.json();
+
+      console.log('Fetched summary data:', result.data);
+
+      // The API response should have a 'data' key containing the summary data
+      setSummaryData(result.data);
+    } catch (err) {
+      setError(err.message || 'An error occurred while fetching summary data');
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchSummaryData();
+  }, []);
 
   // Export summary content as text file
   const exportSummary = () => {
-    const content = mockSummaryData[activeTab as keyof typeof mockSummaryData].join('\n- ');
-    const blob = new Blob([`会议总结 (${getTabName(activeTab)}):\n- ${content}`], { type: 'text/plain' });
+    if (!summaryData) return;
+    
+    const content = summaryData[activeTab as keyof typeof summaryData]?.join('\n- ') || '';
+    const blob = new Blob([`Meeting Summary (${getTabName(activeTab)}):\n- ${content}`], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -59,50 +62,69 @@ const SummaryBoard = () => {
   };
 
   return (
-    <div className="mt-12">
-        <div className="bg-white rounded-lg shadow-md p-4 w-full mx-auto h-full">
-        <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-gray-800">Meeting Summary Board</h2>
-            <button
-            onClick={exportSummary}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center"
-            >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3-7a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1z" clipRule="evenodd" />
-                <path d="M9 9a1 1 0 012 0v5a1 1 0 01-2 0V9z" />
-            </svg>
-            Export Summary
-            </button>
-        </div>
+  <div className="mt-12">
+    <div className="bg-white rounded-lg shadow-md p-4 w-full mx-auto h-full">
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-xl font-bold text-gray-800">Meeting Summary Board</h2>
+        <button
+          onClick={fetchSummaryData}
+          className="px-3 py-2 rounded-lg shadow-md text-sm hover:bg-gray-50 cursor-pointer flex items-center"
+          disabled={loading}
+        >
+          <ArrowPathIcon className="w-5 h-5 mr-2" />
+          Refresh Summary
+        </button>
+        <button
+          onClick={exportSummary}
+          className="px-3 py-2 rounded-lg shadow-md text-sm  hover:bg-gray-50 cursor-pointer flex items-center"
+          disabled={!summaryData}
+        >
+          <ArrowDownTrayIcon className="w-5 h-5 mr-2" />
+          Export Summary
+        </button>
+      </div>
 
-        {/* Tab Navigation */}
-        <div className="border-b border-gray-200 mb-4">
-            {Object.keys(mockSummaryData).map((tabKey) => (
-            <button
+      {loading ? (
+        <div className="flex justify-center items-center py-10">
+          <p className="text-gray-500">Loading summary data...</p>
+        </div>
+      ) : error ? (
+        <div className="text-red-500 p-4 bg-red-50 rounded-md">
+          Error: {error}
+        </div>
+      ) : !summaryData ? (
+        <div className="text-gray-500 p-4">No summary data available.</div>
+      ) : (
+        <>
+          {/* Tab Navigation */}
+          <div className="border-b border-gray-200 mb-4">
+            {Object.keys(summaryData).map((tabKey) => (
+              <button
                 key={tabKey}
                 onClick={() => setActiveTab(tabKey)}
                 className={`py-2 px-4 text-sm font-medium ${activeTab === tabKey
-                ? 'text-blue-600 border-b-2 border-blue-600' 
-                : 'text-gray-500 hover:text-gray-700 border-b-2 border-transparent'}
+                  ? 'text-blue-600 border-b-2 border-blue-600' 
+                  : 'text-gray-500 hover:text-gray-700 border-b-2 border-transparent'}
                 `}
-            >
+              >
                 {getTabName(tabKey)}
-            </button>
+              </button>
             ))}
-        </div>
+          </div>
 
-        {/* Summary Content Area */}
-        <div className="space-y-4">
+          {/* Summary Content Area */}
+          <div className="space-y-4">
             <ul className="list-disc pl-5 space-y-2 text-gray-700">
-            {mockSummaryData[activeTab as keyof typeof mockSummaryData].map((item, index) => (
+              {summaryData[activeTab as keyof typeof summaryData]?.map((item: string, index: number) => (
                 <li key={index} className="py-1 border-b border-gray-100 last:border-0">{item}</li>
-            ))}
+              ))}
             </ul>
-        </div>
-        </div>
+          </div>
+        </>
+      )}
     </div>
-    
-  );
+  </div>
+);
 };
 
 export default SummaryBoard;

@@ -16,7 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from meeting.urls import api
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/meeting/', api.urls),
 ]
