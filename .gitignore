@@ -11,3 +11,6 @@
 
 *.sqlite-journal
 .vs/LegalMeetingAssistant/v17/DocumentLayout.backup.json
+
+# venv
+myenv/
