@@ -21,7 +21,13 @@ myenv\Scripts\activate
 cd backend
 pip install -r requirements.txt
 ```
-### 4. Run backend
+### 4. Init database
+```
+python manage.py makemigrations
+python manage.py migrate
+```
+
+### 5. Run backend
 ```
 python manage.py runserver
 ```
