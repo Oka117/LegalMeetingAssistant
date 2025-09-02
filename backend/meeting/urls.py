@@ -21,7 +21,7 @@ def upload_audio(request, file: bytes = None):
     return {"message": "Voice file uploaded successfully"}
 
 def summarize_meeting(transcript: str):
-    
+    """This function summarizes the meeting transcript into bullet points, stt summary, meeting notes, and realtime updates."""
     # Load model
     model_name = "google/flan-t5-small"
     tokenizer = T5Tokenizer.from_pretrained(model_name)
@@ -61,18 +61,12 @@ def summarize_meeting(transcript: str):
 
 
 class TranscriptSchema(Schema):
+    """Schema for meeting transcript input."""
     transcript: str = ""
 
 @api.post("/summary")
 def generate_summary(request, data: TranscriptSchema):
     """This API is used to get the summary of the meeting.
-
-    Args:
-        request (_type_): _description_
-        file (bytes, optional): _description_. Defaults to None.
-
-    Returns:
-        _type_: _description_
     """
 
     print("Received transcript data:", data)
