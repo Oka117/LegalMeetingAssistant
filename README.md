@@ -44,7 +44,12 @@ npm install
 npm run db:generate
 ```
 
-### 3. Run frontend
+### 3. Copy .env file
+```
+cp .env.example .env
+```
+
+### 4. Run frontend
 ```
 npm run dev
 ```
