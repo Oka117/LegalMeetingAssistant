@@ -16,3 +16,6 @@
 myenv/
 
 debug/
+
+.vs/CMakeWorkspaceSettings.json
+.vs/ProjectSettings.json

@@ -51,9 +51,9 @@ const SummaryBoard = (props: { meetingId: string }) => {
           "transcript": allWords
         }),
       });
-      // if (!response.ok) {
-      //   throw new Error(`Failed to fetch summary: ${response.statusText}`);
-      // }
+      if (!response.ok) {
+        throw new Error(`Failed to fetch summary: ${response.statusText}`);
+      }
       const result = await response.json();
 
       console.log('Fetched summary data:', result.data);
