@@ -1,5 +1,6 @@
-from ninja import NinjaAPI
-
+from ninja import NinjaAPI, Schema
+import json
+from transformers import T5ForConditionalGeneration, T5Tokenizer
 api = NinjaAPI()
 
 @api.post("/upload/audio")
@@ -18,6 +19,83 @@ def upload_audio(request, file: bytes = None):
         return {"error": "No file uploaded"}
     # Process the uploaded voice file here
     return {"message": "Voice file uploaded successfully"}
+
+def summarize_meeting(transcript: str):
+    
+    # Load model
+    model_name = "google/flan-t5-small"
+    tokenizer = T5Tokenizer.from_pretrained(model_name)
+    model = T5ForConditionalGeneration.from_pretrained(model_name)
+
+    prompt = f"""
+    Summarize the following meeting transcript into bullet points.
+    Transcript: {transcript}
+    """
+    inputs = tokenizer.encode(prompt, return_tensors="pt")
+    bullet_points = model.generate(inputs)
+
+    prompt = f"""
+    Summarize the following meeting transcript into stt summary.
+    Transcript: {transcript}
+    """
+    stt_summary = model.generate(inputs)
+
+    prompt = f"""
+    Summarize the following meeting transcript into meeting notes.
+    Transcript: {transcript}
+    """
+    meeting_notes = model.generate(inputs)
+
+    prompt = f"""
+    Summarize the following meeting transcript into realtime updates.
+    Transcript: {transcript}
+    """
+    realtime_updates = model.generate(inputs)
+
+    return {
+        "bullet_points": tokenizer.decode(bullet_points[0]),
+        "stt_summary": tokenizer.decode(stt_summary[0]),
+        "meeting_notes": tokenizer.decode(meeting_notes[0]),
+        "realtime_updates": tokenizer.decode(realtime_updates[0])
+    }
+
+
+class TranscriptSchema(Schema):
+    transcript: str = ""
+
+@api.post("/summary")
+def generate_summary(request, data: TranscriptSchema):
+    """This API is used to get the summary of the meeting.
+
+    Args:
+        request (_type_): _description_
+        file (bytes, optional): _description_. Defaults to None.
+
+    Returns:
+        _type_: _description_
+    """
+
+    print("Received transcript data:", data)
+
+    # read transcript from body
+    transcript = data.transcript
+
+    print("Transcript:", transcript)
+
+    # transfer transcript to summary
+    summary = summarize_meeting(transcript)
+
+    print("Generated summary:", summary)
+
+    # check if summary is valid JSON
+    if "raw_output" in summary:
+        return {"error": "Failed to generate valid JSON summary", "output": summary["raw_output"]}
+
+    # return summary
+    result = {
+        "data": summary
+    }
+    return result
 
 @api.get("/summary/{meeting_id}")
 def get_summary(request, meeting_id: int):

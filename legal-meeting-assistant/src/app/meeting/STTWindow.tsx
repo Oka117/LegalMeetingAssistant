@@ -8,15 +8,13 @@ import TranscriptPanel from "./TranscriptPanel";
 export const dynamic = "force-dynamic";
 
 export default async function STTWindow() {
-  // 创建 tRPC caller，用于直接操作服务端逻辑
+  // create a tRPC caller, query data from server directly
   const caller = appRouter.createCaller(await createContext());
 
-  // 保证有一个 meeting，拿到它的 id
+  // generate a meeting id
   const meeting = await caller.transcript.upsertMeeting({
     title: "Live STT",
   });
-
-
 
   return (
     <>
@@ -26,17 +24,17 @@ export default async function STTWindow() {
     <div className="flex space-x-4">
       <div className="w-1/2">
 
-        {/* 工具栏：实时 STT */}
+        {/* live STT */}
         <MeetingLiveSTT meetingId={meeting.id}>
         </MeetingLiveSTT>
 
-        {/* 历史记录（DB 里存的 transcript / consent） */}
+        {/* record history（DB saving transcript / consent） */}
         <section className="space-y-2 mt-2">
           <TranscriptPanel meetingId={meeting.id} />
         </section>
       </div>
       <div className="w-1/2">
-        <SummaryBoard />
+        <SummaryBoard meetingId={meeting.id} />
       </div>
       
     </div>
