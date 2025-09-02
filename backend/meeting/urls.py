@@ -53,10 +53,10 @@ def summarize_meeting(transcript: str):
     realtime_updates = model.generate(inputs)
 
     return {
-        "bullet_points": tokenizer.decode(bullet_points[0]),
-        "stt_summary": tokenizer.decode(stt_summary[0]),
-        "meeting_notes": tokenizer.decode(meeting_notes[0]),
-        "realtime_updates": tokenizer.decode(realtime_updates[0])
+        "bullet_points": tokenizer.decode(bullet_points[0], skip_special_tokens=True),
+        "stt_summary": tokenizer.decode(stt_summary[0], skip_special_tokens=True),
+        "meeting_notes": tokenizer.decode(meeting_notes[0], skip_special_tokens=True),
+        "realtime_updates": tokenizer.decode(realtime_updates[0], skip_special_tokens=True)
     }
 
 

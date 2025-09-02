@@ -34,8 +34,8 @@ const SummaryBoard = (props: { meetingId: string }) => {
 
       // Transform meeting words to a single string
       const allWords = data?.transcripts?.map(line => (
-        "speaker " + line.speaker + "(timestamp=" + line.timestampSec +  "): " + line.text
-      )).join("\n");
+        "(" + line.speaker + " said at " + line.timestampSec +  "s): " + line.text
+      )).join(".");
       console.log('All meeting words:', allWords);
 
       if (allWords.trim().length === 0) {
