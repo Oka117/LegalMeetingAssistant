@@ -1,7 +1,7 @@
 # Legal Meeting Assistant
----
+
 ## :computer: Start Backend
----
+
 ### 1. Start python virtual env
 ```
 python -m venv myenv
@@ -33,7 +33,7 @@ python manage.py runserver
 ```
 
 ## :computer: Start Frontend
----
+
 ### 1. Install dependencies
 ```
 cd legal-meeting-assistant
