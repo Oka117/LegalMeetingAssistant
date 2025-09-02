@@ -1,6 +1,6 @@
 # Legal Meeting Assistant
 ---
-## Star Backend
+## :computer: Start Backend
 ---
 ### 1. Start python virtual env
 ```
@@ -32,7 +32,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-## Start Frontend
+## :computer: Start Frontend
 ---
 ### 1. Install dependencies
 ```
@@ -48,3 +48,11 @@ npm run db:generate
 ```
 npm run dev
 ```
+
+## :robot: AI Models
+
+### google/flan-t5-small
+
+This model is used to summarize the meeting transcript.
+
+Code file: `backend/meeting/urls.py`, method `summarize_meeting`
