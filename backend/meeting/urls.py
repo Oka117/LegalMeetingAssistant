@@ -20,7 +20,125 @@ def upload_audio(request, file: bytes = None):
     # Process the uploaded voice file here
     return {"message": "Voice file uploaded successfully"}
 
+from openai import OpenAI
+
 def summarize_meeting(transcript: str):
+    """This function summarizes the meeting transcript using DeepSeek API with a single API call."""
+    
+    # Only accept transcripts 
+    transcript = transcript[:512]
+    
+    # Initialize OpenAI client for DeepSeek API
+    client = OpenAI(
+        api_key="sk-9ef5f33e128f4ae1b06cd569e81c9cd8",
+        base_url="https://api.deepseek.com/v1"
+    )
+    
+    # Combined prompt to get all four summaries in one API call
+    combined_prompt = f"""
+    Based on the following meeting transcript, provide a JSON object with four keys: bullet_points, stt_summary, meeting_notes, and realtime_updates. Each key should contain an array of strings that represent the respective summary as described below.
+
+    TRANSCRIPT:
+    {transcript}
+
+    For the JSON object:
+
+    bullet_points: An array of strings, each string being a concise bullet point summarizing key decisions, action items, and important discussion points. Use actionable language and keep each point to 1-2 sentences.
+
+    stt_summary: An array of strings, each string being a sentence or part of a natural-sounding summary suitable for voice playback. Keep it brief (3-5 sentences in total), focused on main topics and outcomes, using conversational language.
+
+    meeting_notes: An array of strings, each string representing a section or point from structured meeting notes. Include key participants, agenda items, decisions, action items with responsibilities and deadlines, in a professional tone.
+
+    realtime_updates: An array of strings, each string being a concise update as if shared during the meeting, focusing on new developments, decisions, changes, and highlighting what has changed.
+
+    IMPORTANT:
+    - The response must be a valid JSON object with exactly the keys: bullet_points, stt_summary, meeting_notes, realtime_updates.
+    - Each value must be an array of strings.
+    - Do not include any additional text outside the JSON object.
+    - Ensure the content follows the guidelines for each summary type as described.
+    """
+    try:
+        # Single API call to get all summaries
+        response = client.chat.completions.create(
+            model="deepseek-chat",
+            messages=[
+                {"role": "user", "content": combined_prompt}
+            ],
+            temperature=0.7,
+            max_tokens=2000  # Increased token limit for all four summaries
+        )
+        
+        full_response = response.choices[0].message.content
+        # Parse the JSON response
+        json_response = json.loads(full_response)
+
+        # Parse the response to extract each section
+        # sections = parse_summary_response(full_response)
+        
+        return json_response
+    
+    except Exception as e:
+        return {
+            "error": f"API call failed: {str(e)}",
+            "bullet_points": "",
+            "stt_summary": "",
+            "meeting_notes": "",
+            "realtime_updates": ""
+        }
+
+def parse_summary_response(full_response: str) -> dict:
+    """
+    Parse the full response to extract each summary section.
+    
+    Args:
+        full_response: The complete response from the API
+        
+    Returns:
+        Dictionary with section names as keys and content as values
+    """
+    sections = {}
+    
+    # Define the section headers we're looking for
+    section_headers = [
+        "### BULLET POINTS ###",
+        "### STT SUMMARY ###", 
+        "### MEETING NOTES ###",
+        "### REAL-TIME UPDATES ###"
+    ]
+    
+    # Find the positions of each section header
+    header_positions = []
+    for header in section_headers:
+        pos = full_response.find(header)
+        if pos != -1:
+            header_positions.append((header, pos))
+    
+    # Sort by position to process in order
+    header_positions.sort(key=lambda x: x[1])
+    
+    # Extract content for each section
+    for i, (header, pos) in enumerate(header_positions):
+        # Find the start of the content (after the header)
+        content_start = pos + len(header)
+        
+        # Find the end of this section (either the next header or end of response)
+        if i < len(header_positions) - 1:
+            content_end = header_positions[i+1][1]
+        else:
+            content_end = len(full_response)
+        
+        # Extract and clean the content
+        content = full_response[content_start:content_end].strip()
+        
+        # Remove the header from the section name for the dictionary key
+        section_name = header.replace("###", "").strip()
+        sections[section_name] = content
+    
+    return sections
+
+
+
+def summarize_meeting_t5(transcript: str):
     """This function summarizes the meeting transcript into bullet points, stt summary, meeting notes, and realtime updates."""
     # Load model
     model_name = "google/flan-t5-small"
