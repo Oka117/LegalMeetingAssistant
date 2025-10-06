@@ -1,4 +1,6 @@
 from ninja import NinjaAPI, Schema
+from openai import OpenAI
+
 import json
 from transformers import T5ForConditionalGeneration, T5Tokenizer
 api = NinjaAPI()
@@ -133,3 +135,107 @@ def get_summary(request, meeting_id: int):
     }
 
     return result
+
+
+def make_suggestions(transcript_text: str):
+    client = OpenAI(
+        api_key="sk-9ef5f33e128f4ae1b06cd569e81c9cd8",
+        base_url="https://api.deepseek.com/v1"
+    )
+
+    try:
+        response = client.chat.completions.create(
+            model="deepseek-chat",
+            messages=[
+                {
+                    "role": "system",
+                    "content": """# role
+You are an exceptional legal advisor
+
+# scenario
+You are communicating with a client who is facing a series of issues and seeks both legal and non-legal advice from you
+
+#materials
+
+The following content is the chat history of your communication with the client. The client has consulted you on a series of issues. You need to provide the client with both legal and non-legal suggestions
+
+# tasks
+- Analyze the client's issues
+- Provide legal suggestions for these issues
+- Provide non-legal suggestions for these issues
+
+# constraints
+- Do not fabricate legal advice; only provide suggestions based on existing legal knowledge
+- Non-legal suggestions may include recommendations such as advising the client to consult a professional lawyer or contact legal departments
+
+# response format
+
+{
+    "problems": [
+      "problem1",
+      "problem2"
+    ],
+    "legal_suggestions": [
+      "suggestion1",
+      "suggestion2"
+    ],
+    "non_legal_suggestions": [
+      "suggestion3",
+      "suggestion4"
+    ]
+}
+"""
+                },
+                {
+                    "role": "user",
+                    "content": f"""Please analyze this conversation and provide suggestions:
+
+# chat_history
+{transcript_text[:2000]}
+
+"""
+                }
+            ],
+            temperature=0.7,
+            max_tokens=2000
+        )
+
+        full_response = response.choices[0].message.content
+        # Parse the JSON response
+        json_response = json.loads(full_response)
+
+        # Parse the response to extract each section
+        # sections = parse_summary_response(full_response)
+        
+        return json_response
+    except Exception as e:
+        return {
+            "error": f"API call failed: {str(e)}",
+            "problems": ["Not found any problem."],
+            "legal_suggestions": [],
+            "non_legal_suggestions": []
+        }
+
+@api.post("/suggestion")
+def generate_suggestion(request, data: TranscriptSchema):
+    """This API is used to get the suggestion of the meeting.
+    """
+    # read transcript from body
+    transcript = data.transcript
+
+    print(f"Receive transcript length: {len(transcript)}")
+
+    # generate suggestion
+    suggestion = make_suggestions(transcript)
+    print(f"Generated suggestion: {suggestion}")
+
+    return suggestion
+
+
+
+
+
+
+
+
+

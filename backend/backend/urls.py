@@ -20,5 +20,5 @@ from meeting.urls import api
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/meeting/', api.urls),
+    path('api/', api.urls),
 ]
