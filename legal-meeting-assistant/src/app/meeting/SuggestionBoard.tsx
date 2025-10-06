@@ -1,7 +1,6 @@
 'use client'
-import { useState, useEffect } from 'react';
-import { set } from 'zod';
 
+import { useState, useEffect } from 'react';
 
 const SuggestionBoard = ({}) => {
 
