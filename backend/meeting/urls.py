@@ -5,7 +5,7 @@ import json
 from transformers import T5ForConditionalGeneration, T5Tokenizer
 api = NinjaAPI()
 
-@api.post("/upload/audio")
+@api.post("/meeting/upload/audio")
 def upload_audio(request, file: bytes = None):
     """This API is used to upload voice files.
 
@@ -66,7 +66,7 @@ class TranscriptSchema(Schema):
     """Schema for meeting transcript input."""
     transcript: str = ""
 
-@api.post("/summary")
+@api.post("/meeting/summary")
 def generate_summary(request, data: TranscriptSchema):
     """This API is used to get the summary of the meeting.
     """
@@ -93,7 +93,7 @@ def generate_summary(request, data: TranscriptSchema):
     }
     return result
 
-@api.get("/summary/{meeting_id}")
+@api.get("/meeting/summary/{meeting_id}")
 def get_summary(request, meeting_id: int):
     """This API is used to get the summary of the meeting.
 
@@ -216,7 +216,7 @@ The following content is the chat history of your communication with the client.
             "non_legal_suggestions": []
         }
 
-@api.post("/suggestion")
+@api.post("/meeting/suggestion")
 def generate_suggestion(request, data: TranscriptSchema):
     """This API is used to get the suggestion of the meeting.
     """
