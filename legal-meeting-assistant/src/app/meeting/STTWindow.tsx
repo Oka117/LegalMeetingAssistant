@@ -4,6 +4,7 @@ import { appRouter } from "~/server/api/root";
 import { createContext } from "~/server/api/trpc";
 import SummaryBoard from "./SummaryBoard";
 import TranscriptPanel from "./TranscriptPanel";
+import SuggestionBoard from "./SuggestionBoard";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,10 @@ export default async function STTWindow() {
       <div className="w-1/2">
         <SummaryBoard meetingId={meeting.id} />
       </div>
-      
+
+    </div>
+    <div className="flex mt-4">
+      <SuggestionBoard />
     </div>
     </>
   );
