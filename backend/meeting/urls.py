@@ -169,7 +169,7 @@ The following content is the chat history of your communication with the client.
 - Non-legal suggestions may include recommendations such as advising the client to consult a professional lawyer or contact legal departments
 
 # response format
-
+- Only return json data, no other tag.
 {
     "problems": [
       "problem1",
@@ -184,6 +184,21 @@ The following content is the chat history of your communication with the client.
       "suggestion4"
     ]
 }
+
+Return EXACTLY this JSON structure with no other content:
+{
+    "problems": [],
+    "legal_suggestions": [],
+    "non_legal_suggestions": []
+}
+
+# RULES
+- Analyze client's legal issues for "problems" array
+- Provide factual legal advice for "legal_suggestions" array  
+- Provide practical non-legal recommendations for "non_legal_suggestions" array
+- Do not fabricate legal advice - base only on existing legal knowledge
+- Non-legal suggestions can include consulting professionals or relevant departments
+- OUTPUT MUST BE PURE JSON ONLY - no other text, no code blocks, no explanations
 """
                 },
                 {
@@ -201,6 +216,9 @@ The following content is the chat history of your communication with the client.
         )
 
         full_response = response.choices[0].message.content
+
+        print(f"Full response: {full_response}")
+
         # Parse the JSON response
         json_response = json.loads(full_response)
 
@@ -209,6 +227,7 @@ The following content is the chat history of your communication with the client.
         
         return json_response
     except Exception as e:
+        print(f"Error: {str(e)}")
         return {
             "error": f"API call failed: {str(e)}",
             "problems": ["Not found any problem."],

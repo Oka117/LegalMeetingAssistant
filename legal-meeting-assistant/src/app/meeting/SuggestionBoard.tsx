@@ -1,14 +1,19 @@
 'use client'
 
 import { useState, useEffect } from 'react';
+import { api } from '~/trpc/react';
 
-const SuggestionBoard = ({}) => {
+const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
 
     const [loading, setLoading] = useState(false);
     const [problems, setProblems] = useState([]);
     const [legalSuggetions, setLegalSuggetions] = useState([]);
     const [nonLegalSuggetions, setNonLegalSuggetions] = useState([]);
     const [transcript, setTranscript] = useState('');
+
+    const { data, refetch } = api.transcript.list.useQuery(
+      {meetingId: meetingId}, { enabled: !!meetingId, refetchOnWindowFocus: false }
+    );
 
 
   // Send data to fetch suggestions
@@ -41,6 +46,10 @@ const SuggestionBoard = ({}) => {
     }
   };
 
+  const sendTranscript = () => {
+    sendData(transcript);
+  }
+
   const sendSample = () => {
     const sampleData = "1\n00:00:00,000 --> 00:00:04,000\nClient: Hello, I'm having serious issues with my former employer.\n\n2\n00:00:04,000 --> 00:00:08,000\nClient: They terminated my contract without notice and withheld my final paycheck.\n\n3\n00:00:08,000 --> 00:00:12,000\nLawyer: I understand your concern. Let me analyze your employment situation.\n\n4\n00:00:12,000 --> 00:00:16,000\nLawyer: First, gather all employment documents and termination communications.\n\n5\n00:00:16,000 --> 00:00:20,000\nLawyer: Legally, you may have claims for wrongful termination and unpaid wages.\n\n6\n00:00:20,000 --> 00:00:24,000\nLawyer: Non-legally, document everything and consider mediation before litigation.\n\n7\n00:00:24,000 --> 00:00:28,000\nClient: Should I contact the labor board? I need this resolved quickly.\n\n8\n00:00:28,000 --> 00:00:32,000\nLawyer: Yes, file with labor authorities. Meanwhile, preserve all evidence."
     sendData(sampleData);
@@ -54,13 +63,26 @@ const SuggestionBoard = ({}) => {
     alert(transcript);
   }
 
+  const fetchMeetingWords = async () => {
+    const meetingWords = await refetch();
+    console.log('Fetched meeting words:', meetingWords);
+    setTranscript(data?.transcripts?.map(line => (
+        "(" + line.speaker + " said at " + line.timestampSec +  "s): " + line.text
+      )).join("\n") || "");
+  }
+
   return (
     <div className="w-full flex flex-col space-y-2">
         <h2 className="text-2xl font-bold">Problems & Suggestions</h2>
         <div className="flex gap-2">
             <button 
                 disabled={loading}
-            className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer">Start Analysis</button>
+                onClick={fetchMeetingWords}
+            className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer">Fetch Meeting History</button>
+            <button 
+                disabled={loading}
+            className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer"
+                onClick={sendTranscript}>Start Analysis</button>
             <button 
                 disabled={loading}
                 className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer" onClick={sendSample}>Start Analysis Example Data</button>

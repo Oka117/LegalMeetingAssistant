@@ -40,7 +40,7 @@ export default async function STTWindow() {
 
     </div>
     <div className="flex mt-4">
-      <SuggestionBoard />
+      <SuggestionBoard meetingId={meeting.id} />
     </div>
     </>
   );
