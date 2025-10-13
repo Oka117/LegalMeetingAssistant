@@ -1,0 +1,260 @@
+from ninja import NinjaAPI, Schema
+from openai import OpenAI
+
+import json
+from transformers import T5ForConditionalGeneration, T5Tokenizer
+api = NinjaAPI()
+
+@api.post("/meeting/upload/audio")
+def upload_audio(request, file: bytes = None):
+    """This API is used to upload voice files.
+
+    Args:
+        request (_type_): _description_
+        file (bytes, optional): _description_. Defaults to None.
+
+    Returns:
+        _type_: _description_
+    """
+
+    if file is None:
+        return {"error": "No file uploaded"}
+    # Process the uploaded voice file here
+    return {"message": "Voice file uploaded successfully"}
+
+def summarize_meeting(transcript: str):
+    """This function summarizes the meeting transcript into bullet points, stt summary, meeting notes, and realtime updates."""
+    # Load model
+    model_name = "google/flan-t5-small"
+    tokenizer = T5Tokenizer.from_pretrained(model_name)
+    model = T5ForConditionalGeneration.from_pretrained(model_name)
+
+    prompt = f"""
+    Summarize the following meeting transcript into bullet points.
+    Transcript: {transcript}
+    """
+    inputs = tokenizer.encode(prompt, return_tensors="pt")
+    bullet_points = model.generate(inputs)
+
+    prompt = f"""
+    Summarize the following meeting transcript into stt summary.
+    Transcript: {transcript}
+    """
+    stt_summary = model.generate(inputs)
+
+    prompt = f"""
+    Summarize the following meeting transcript into meeting notes.
+    Transcript: {transcript}
+    """
+    meeting_notes = model.generate(inputs)
+
+    prompt = f"""
+    Summarize the following meeting transcript into realtime updates.
+    Transcript: {transcript}
+    """
+    realtime_updates = model.generate(inputs)
+
+    return {
+        "bullet_points": tokenizer.decode(bullet_points[0], skip_special_tokens=True),
+        "stt_summary": tokenizer.decode(stt_summary[0], skip_special_tokens=True),
+        "meeting_notes": tokenizer.decode(meeting_notes[0], skip_special_tokens=True),
+        "realtime_updates": tokenizer.decode(realtime_updates[0], skip_special_tokens=True)
+    }
+
+
+class TranscriptSchema(Schema):
+    """Schema for meeting transcript input."""
+    transcript: str = ""
+
+@api.post("/meeting/summary")
+def generate_summary(request, data: TranscriptSchema):
+    """This API is used to get the summary of the meeting.
+    """
+
+    print("Received transcript data:", data)
+
+    # read transcript from body
+    transcript = data.transcript
+
+    print("Transcript:", transcript)
+
+    # transfer transcript to summary
+    summary = summarize_meeting(transcript)
+
+    print("Generated summary:", summary)
+
+    # check if summary is valid JSON
+    if "raw_output" in summary:
+        return {"error": "Failed to generate valid JSON summary", "output": summary["raw_output"]}
+
+    # return summary
+    result = {
+        "data": summary
+    }
+    return result
+
+@api.get("/meeting/summary/{meeting_id}")
+def get_summary(request, meeting_id: int):
+    """This API is used to get the summary of the meeting.
+
+    Args:
+        request (_type_): _description_
+        file (bytes, optional): _description_. Defaults to None.
+
+    Returns:
+        _type_: _description_
+    """
+
+    result = {
+        "data": {
+            "bullet_points": [
+                'Client\'s main reason for contract termination is delivery delay',
+                'Opposing counsel agreed to extend project deadline by 30 days',
+                'Both parties agreed to provide revised timeline next week',
+                'Need to prepare alternative options for breach of contract compensation clauses'
+            ],
+            "stt_summary": [
+                'Meeting start time: 14:00',
+                'Participants: 3 clients, 2 from our side',
+                'Main topic: Contract execution dispute resolution',
+                'Next meeting time: Next Friday 10:00'
+            ],
+            "meeting_notes": [
+                'Client concerns: Delivery quality and timeline',
+                'Our position: Willing to negotiate but need to reserve right to claim liability',
+                'Consensus reached: Phased delivery acceptance',
+                'Action item: Draft supplementary agreement'
+            ],
+            "realtime_updates": [
+                '14:05 - Client raised delivery delay issue',
+                '14:15 - Technical team explained delay reasons',
+                '14:25 - Both parties agreed to extend delivery deadline',
+                '14:35 - Determined responsibility for drafting supplementary agreement'
+            ]
+        }
+    }
+
+    return result
+
+
+def make_suggestions(transcript_text: str):
+    client = OpenAI(
+        api_key="sk-9ef5f33e128f4ae1b06cd569e81c9cd8",
+        base_url="https://api.deepseek.com/v1"
+    )
+
+    try:
+        response = client.chat.completions.create(
+            model="deepseek-chat",
+            messages=[
+                {
+                    "role": "system",
+                    "content": """# role
+You are an exceptional legal advisor
+
+# scenario
+You are communicating with a client who is facing a series of issues and seeks both legal and non-legal advice from you
+
+#materials
+
+The following content is the chat history of your communication with the client. The client has consulted you on a series of issues. You need to provide the client with both legal and non-legal suggestions
+
+# tasks
+- Analyze the client's issues
+- Provide legal suggestions for these issues
+- Provide non-legal suggestions for these issues
+
+# constraints
+- Do not fabricate legal advice; only provide suggestions based on existing legal knowledge
+- Non-legal suggestions may include recommendations such as advising the client to consult a professional lawyer or contact legal departments
+
+# response format
+- Only return json data, no other tag.
+{
+    "problems": [
+      "problem1",
+      "problem2"
+    ],
+    "legal_suggestions": [
+      "suggestion1",
+      "suggestion2"
+    ],
+    "non_legal_suggestions": [
+      "suggestion3",
+      "suggestion4"
+    ]
+}
+
+Return EXACTLY this JSON structure with no other content:
+{
+    "problems": [],
+    "legal_suggestions": [],
+    "non_legal_suggestions": []
+}
+
+# RULES
+- Analyze client's legal issues for "problems" array
+- Provide factual legal advice for "legal_suggestions" array  
+- Provide practical non-legal recommendations for "non_legal_suggestions" array
+- Do not fabricate legal advice - base only on existing legal knowledge
+- Non-legal suggestions can include consulting professionals or relevant departments
+- OUTPUT MUST BE PURE JSON ONLY - no other text, no code blocks, no explanations
+"""
+                },
+                {
+                    "role": "user",
+                    "content": f"""Please analyze this conversation and provide suggestions:
+
+# chat_history
+{transcript_text[:2000]}
+
+"""
+                }
+            ],
+            temperature=0.7,
+            max_tokens=2000
+        )
+
+        full_response = response.choices[0].message.content
+
+        print(f"Full response: {full_response}")
+
+        # Parse the JSON response
+        json_response = json.loads(full_response)
+
+        # Parse the response to extract each section
+        # sections = parse_summary_response(full_response)
+        
+        return json_response
+    except Exception as e:
+        print(f"Error: {str(e)}")
+        return {
+            "error": f"API call failed: {str(e)}",
+            "problems": ["Not found any problem."],
+            "legal_suggestions": [],
+            "non_legal_suggestions": []
+        }
+
+@api.post("/meeting/suggestion")
+def generate_suggestion(request, data: TranscriptSchema):
+    """This API is used to get the suggestion of the meeting.
+    """
+    # read transcript from body
+    transcript = data.transcript
+
+    print(f"Receive transcript length: {len(transcript)}")
+
+    # generate suggestion
+    suggestion = make_suggestions(transcript)
+    print(f"Generated suggestion: {suggestion}")
+
+    return suggestion
+
+
+
+
+
+
+
+
+
