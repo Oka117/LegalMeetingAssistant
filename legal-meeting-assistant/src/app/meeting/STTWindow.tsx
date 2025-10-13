@@ -5,6 +5,7 @@ import { createContext } from "~/server/api/trpc";
 import SummaryBoard from "./SummaryBoard";
 import TranscriptPanel from "./TranscriptPanel";
 import SuggestionBoard from "./SuggestionBoard";
+import TranscriptPanel2 from "./TranscriptPanel2";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,10 @@ export default async function STTWindow() {
       </div>
       <div className="w-1/2">
         <SummaryBoard meetingId={meeting.id} />
+
+        <section className="space-y-2 mt-2">
+          <TranscriptPanel2 meetingId={meeting.id} />
+        </section>
       </div>
 
     </div>

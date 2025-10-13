@@ -58,6 +58,8 @@ npm run dev
 
 ### google/flan-t5-small
 
-This model is used to summarize the meeting transcript.
-
-Code file: `backend/meeting/urls.py`, method `summarize_meeting`
+### Requirements
+- Install pyannote.audio 3.1 with pip install pyannote.audio
+- Accept pyannote/segmentation-3.0 user conditions (https://huggingface.co/pyannote/segmentation-3.0)
+- Accept pyannote/speaker-diarization-3.1 user conditions (https://huggingface.co/pyannote/speaker-diarization-3.1)
+- Create access token at hf.co/settings/tokens.

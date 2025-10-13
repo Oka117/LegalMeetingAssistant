@@ -136,7 +136,12 @@ export default function MeetingLiveSTT({
 
     rec.onend = async () => {
       await flush();
-      setRunning(false);
+
+      // if still running, keep listening
+      if (running) {
+        console.log("Keep running")
+        rec.start();
+      }
     };
 
     return () => {
@@ -169,7 +174,28 @@ export default function MeetingLiveSTT({
     }
   };
 
-  // ---- Recording control ----
+  // ---- Recording meeting audio control ----
+  /**
+   * Upload meeting audio to server, and transfer to transcript
+   * @param blob meeting audio
+   */
+  const uploadAudio = async (blob: Blob) => {
+    const formData = new FormData();
+    formData.append("file", blob, `meeting_${meetingId}.webm`);
+
+    try {
+      const response = await fetch("/api/meeting/upload/audio/" + meetingId, {
+        method: "POST",
+        body: formData,
+      });
+      const data = await response.json();
+      console.log("Upload response:", data);
+    } catch (err) {
+      console.error("Failed to upload audio", err);
+    }
+  };
+
+
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -178,29 +204,41 @@ export default function MeetingLiveSTT({
       chunksRef.current = [];
 
       recorder.ondataavailable = (e) => {
+        console.log("data available", e.data.size);
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
 
+      // When stop recording, create a blob from the chunks
+      // Upload the blob to server
       recorder.onstop = () => {
+        console.log("stop recording", chunksRef.current.length);
         const blob = new Blob(chunksRef.current, { type: "audio/webm" });
         const url = URL.createObjectURL(blob);
         const ts = Math.floor(performance.now() / 1000);
+        setRunning(false);
         setRecordings((prev) => [
           ...prev,
           { id: crypto.randomUUID(), ts, url }
         ]);
+        uploadAudio(blob);
       };
 
-      recorder.start();
+      // Every 1s, send the audio chunk to server
+      // call recorder.ondataavailable
+      const timeslice = 1000;
+      recorder.start(timeslice);
     } catch (err) {
       console.error("Failed to start recording", err);
+      stopRecording();
     }
   };
 
   const stopRecording = () => {
+    console.log("stop recording");
     mediaRecorderRef.current?.stop();
     mediaRecorderRef.current = null;
   };
+  // ---- Recording control ----
 
   return (
     <section className="space-y-3">

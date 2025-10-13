@@ -1,26 +1,104 @@
-from ninja import NinjaAPI, Schema
+from ninja import File, NinjaAPI, Schema, Form, UploadedFile
 from openai import OpenAI
-
+import os
 import json
+import whisperx
 from transformers import T5ForConditionalGeneration, T5Tokenizer
 api = NinjaAPI()
+from .models import MeetingTranscript
 
-@api.post("/meeting/upload/audio")
-def upload_audio(request, file: bytes = None):
-    """This API is used to upload voice files.
+# the folder to save meeting audio files
+AUDIO_FOLDER = "audio/"
+# create the folder if it does not exist
+if not os.path.exists(AUDIO_FOLDER):
+    os.makedirs(AUDIO_FOLDER)
 
-    Args:
-        request (_type_): _description_
-        file (bytes, optional): _description_. Defaults to None.
 
-    Returns:
-        _type_: _description_
-    """
+# the folder to save meeting audio files
+MODEL_FOLDER = "model/"
+# create the folder if it does not exist
+if not os.path.exists(MODEL_FOLDER):
+    os.makedirs(MODEL_FOLDER)
+# whisperx model
+model = whisperx.load_model("small", "cpu", compute_type="int8", download_root=MODEL_FOLDER)
+model_a, metadata = whisperx.load_align_model(language_code="en", device="cpu", model_dir=MODEL_FOLDER)
+diarize_model = whisperx.diarize.DiarizationPipeline(model_name="pyannote/speaker-diarization-3.1", device="cpu", use_auth_token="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")
+
+
+"""This API is used to upload voice files."""
+@api.post("/meeting/upload/audio/{meeting_id}")
+def upload_audio(request, meeting_id: str, file: UploadedFile = File(...)):
+    """This API is used to upload voice files."""
 
     if file is None:
         return {"error": "No file uploaded"}
+    
+    # save the file to the folder
+    file_path = os.path.join(AUDIO_FOLDER, f"{meeting_id}.webm")
+    with open(file_path, "wb") as f:
+        for chunk in file.chunks():
+            f.write(chunk)
+    print("File saved to:", file_path)
+
+    # read audio file
+    audio = whisperx.load_audio(file_path)
+    result = model.transcribe(audio, language="en", batch_size=4)
+    print("Segments:", result["segments"])
+
+    # align the result
+    result = whisperx.align(result["segments"], model_a, metadata, audio, "cpu")
+    print("Aligned segments:", result["segments"])
+
+    # diarize the result
+    diarize_segments = diarize_model(audio)
+    result = whisperx.assign_word_speakers(diarize_segments, result)
+    print("Diarized segments:", result["segments"])
+
+    srt = []
+    for index in range(len(result["segments"])):
+        segment = result["segments"][index]
+        srt.append({
+            "index": index,
+            "speaker": segment["speaker"],
+            "text": segment["text"],
+            "start": segment["start"],
+            "end": segment["end"],
+        })
+    
+    # create a new meeting transcript record
+    MeetingTranscript.objects.create(
+        meeting_id=meeting_id,
+        status="success",
+        typescripts=json.dumps(srt)
+    )
+
     # Process the uploaded voice file here
-    return {"message": "Voice file uploaded successfully"}
+    return {
+        "message": "Voice file uploaded successfully",
+        "transcript": srt,
+    }
+
+@api.get("/meeting/transcript/{meeting_id}")
+def get_transcript(request, meeting_id: str):
+    """This API is used to get the transcript of the meeting."""
+
+    # read meeting transcript from the database
+    # if not found, return an empty list
+    try:
+        meeting_record = MeetingTranscript.objects.get(meeting_id=meeting_id)
+    except MeetingTranscript.DoesNotExist:
+        # return an empty list
+        return {
+            "meeting_id": meeting_id,
+            "transcripts": [],
+            "status": "pending"
+        }
+
+    return {
+        "meeting_id": meeting_id,
+        "transcripts": json.loads(meeting_record.typescripts),
+        "status": meeting_record.status
+    }
 
 def summarize_meeting(transcript: str):
     """This function summarizes the meeting transcript into bullet points, stt summary, meeting notes, and realtime updates."""
