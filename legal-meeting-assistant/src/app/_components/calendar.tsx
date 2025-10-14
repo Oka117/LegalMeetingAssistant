@@ -6,104 +6,6 @@ import {
   EllipsisHorizontalIcon,
   MapPinIcon,
 } from '@heroicons/react/20/solid'
-// import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
-
-// const meetings = [
-//   {
-//     id: 1,
-//     date: 'January 10th, 2022',
-//     time: '5:00 PM',
-//     datetime: '2022-01-10T17:00',
-//     name: 'Leslie Alexander',
-//     imageUrl:
-//       'https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-//     location: 'Starbucks',
-//   },
-//   {
-//     id: 2,
-//     date: 'January 12th, 2022',
-//     time: '3:00 PM',
-//     datetime: '2022-01-12T15:00',
-//     name: 'Michael Foster',
-//     imageUrl:
-//       'https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-//     location: 'Tim Hortons',
-//   },
-//   {
-//     id: 3,
-//     date: 'January 12th, 2022',
-//     time: '5:00 PM',
-//     datetime: '2022-01-12T17:00',
-//     name: 'Dries Vincent',
-//     imageUrl:
-//       'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-//     location: 'Costa Coffee at Braehead',
-//   },
-//   {
-//     id: 4,
-//     date: 'January 14th, 2022',
-//     time: '10:00 AM',
-//     datetime: '2022-01-14T10:00',
-//     name: 'Lindsay Walton',
-//     imageUrl:
-//       'https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-//     location: 'Silverburn',
-//   },
-//   {
-//     id: 5,
-//     date: 'January 14th, 2022',
-//     time: '12:00 PM',
-//     datetime: '2022-01-14T12:00',
-//     name: 'Courtney Henry',
-//     imageUrl:
-//       'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-//     location: 'The Glasgow Green',
-//   },
-// ]
-// const days = [
-//   { date: '2021-12-27' },
-//   { date: '2021-12-28' },
-//   { date: '2021-12-29' },
-//   { date: '2021-12-30' },
-//   { date: '2021-12-31' },
-//   { date: '2022-01-01', isCurrentMonth: true },
-//   { date: '2022-01-02', isCurrentMonth: true },
-//   { date: '2022-01-03', isCurrentMonth: true },
-//   { date: '2022-01-04', isCurrentMonth: true },
-//   { date: '2022-01-05', isCurrentMonth: true },
-//   { date: '2022-01-06', isCurrentMonth: true },
-//   { date: '2022-01-07', isCurrentMonth: true },
-//   { date: '2022-01-08', isCurrentMonth: true },
-//   { date: '2022-01-09', isCurrentMonth: true },
-//   { date: '2022-01-10', isCurrentMonth: true },
-//   { date: '2022-01-11', isCurrentMonth: true },
-//   { date: '2022-01-12', isCurrentMonth: true, isToday: true },
-//   { date: '2022-01-13', isCurrentMonth: true },
-//   { date: '2022-01-14', isCurrentMonth: true },
-//   { date: '2022-01-15', isCurrentMonth: true },
-//   { date: '2022-01-16', isCurrentMonth: true },
-//   { date: '2022-01-17', isCurrentMonth: true },
-//   { date: '2022-01-18', isCurrentMonth: true },
-//   { date: '2022-01-19', isCurrentMonth: true },
-//   { date: '2022-01-20', isCurrentMonth: true },
-//   { date: '2022-01-21', isCurrentMonth: true },
-//   { date: '2022-01-22', isCurrentMonth: true, isSelected: true },
-//   { date: '2022-01-23', isCurrentMonth: true },
-//   { date: '2022-01-24', isCurrentMonth: true },
-//   { date: '2022-01-25', isCurrentMonth: true },
-//   { date: '2022-01-26', isCurrentMonth: true },
-//   { date: '2022-01-27', isCurrentMonth: true },
-//   { date: '2022-01-28', isCurrentMonth: true },
-//   { date: '2022-01-29', isCurrentMonth: true },
-//   { date: '2022-01-30', isCurrentMonth: true },
-//   { date: '2022-01-31', isCurrentMonth: true },
-//   { date: '2022-02-01' },
-//   { date: '2022-02-02' },
-//   { date: '2022-02-03' },
-//   { date: '2022-02-04' },
-//   { date: '2022-02-05' },
-//   { date: '2022-02-06' },
-// ]
 
 import {
   Dialog,
@@ -359,121 +261,329 @@ export default function CalendarBox() {
       <h2 className="text-base font-semibold text-gray-900">Calendar</h2>
       <p className="mt-1 text-sm text-gray-500">Select a date to view and manage meetings.</p>
       <div className="lg:grid lg:grid-cols-12 lg:gap-x-16">
-        <div className="mt-10 text-center lg:col-start-8 lg:col-end-13 lg:row-start-1 lg:mt-9 xl:col-start-9">
-          <div className="flex items-center text-gray-900">
+        <div className="mt-10 text-center lg:col-start-1 lg:col-end-5 lg:mt-9">
+          <div className="flex items-center justify-between text-gray-900">
             <button
               type="button"
-              className="-m-1.5 flex flex-none items-center justify-center p-1.5 text-gray-400 hover:text-gray-500"
+              onClick={() => setCurrentMonth((month) => addMonths(month, -1))}
+              className="-m-1.5 flex flex-none items-center justify-center rounded-md p-1.5 text-gray-400 hover:text-gray-500"
             >
               <span className="sr-only">Previous month</span>
               <ChevronLeftIcon aria-hidden="true" className="size-5" />
             </button>
-            <div className="flex-auto text-sm font-semibold">January</div>
+            <div className="text-sm font-semibold">{formatMonthLabel(currentMonth)}</div>
             <button
               type="button"
-              className="-m-1.5 flex flex-none items-center justify-center p-1.5 text-gray-400 hover:text-gray-500"
+              onClick={() => setCurrentMonth((month) => addMonths(month, 1))}
+              className="-m-1.5 flex flex-none items-center justify-center rounded-md p-1.5 text-gray-400 hover:text-gray-500"
             >
               <span className="sr-only">Next month</span>
               <ChevronRightIcon aria-hidden="true" className="size-5" />
             </button>
           </div>
           <div className="mt-6 grid grid-cols-7 text-xs/6 text-gray-500">
-            <div>M</div>
-            <div>T</div>
-            <div>W</div>
-            <div>T</div>
-            <div>F</div>
-            <div>S</div>
-            <div>S</div>
+            {WEEKDAY_LABELS.map((label) => (
+              <div key={label}>{label}</div>
+            ))}
           </div>
           <div className="isolate mt-2 grid grid-cols-7 gap-px rounded-lg bg-gray-200 text-sm shadow-sm ring-1 ring-gray-200">
-            {days.map((day) => (
-              <button
-                key={day.date}
-                type="button"
-                data-is-today={day.isToday ? '' : undefined}
-                data-is-selected={day.isSelected ? '' : undefined}
-                data-is-current-month={day.isCurrentMonth ? '' : undefined}
-                className="py-1.5 not-data-is-current-month:bg-gray-50 not-data-is-selected:not-data-is-current-month:not-data-is-today:text-gray-400 first:rounded-tl-lg last:rounded-br-lg hover:bg-gray-100 focus:z-10 data-is-current-month:bg-white not-data-is-selected:data-is-current-month:not-data-is-today:text-gray-900 data-is-current-month:hover:bg-gray-100 data-is-selected:font-semibold data-is-selected:text-white data-is-today:font-semibold data-is-today:not-data-is-selected:text-indigo-600 nth-36:rounded-bl-lg nth-7:rounded-tr-lg"
-              >
-                <time
-                  dateTime={day.date}
-                  className="mx-auto flex size-7 items-center justify-center rounded-full in-data-is-selected:not-in-data-is-today:bg-gray-900 in-data-is-selected:in-data-is-today:bg-indigo-600"
+            {days.map((day, dayIdx) => {
+              const key = toDateKey(day.date)
+              const isSelected = key === selectedKey
+              const hasMeetings = (meetingsByDate.get(key) ?? []).length > 0
+              const rounding =
+                dayIdx === 0
+                  ? 'rounded-tl-lg'
+                  : dayIdx === 6
+                    ? 'rounded-tr-lg'
+                    : dayIdx === days.length - 7
+                      ? 'rounded-bl-lg'
+                      : dayIdx === days.length - 1
+                        ? 'rounded-br-lg'
+                        : ''
+
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    const nextDate = new Date(day.date)
+                    setSelectedDate(nextDate)
+                    setCurrentMonth(startOfMonth(nextDate))
+                  }}
+                  className={classNames(
+                    'relative flex flex-col items-center py-1.5 focus:z-10',
+                    rounding,
+                    day.isCurrentMonth ? 'bg-white text-gray-900' : 'bg-gray-50 text-gray-400',
+                    !isSelected && 'hover:bg-gray-100',
+                    isSelected && 'bg-indigo-600 font-semibold text-white hover:bg-indigo-500',
+                    day.isToday && !isSelected && 'font-semibold text-indigo-600',
+                  )}
                 >
-                  {day.date.split('-').pop().replace(/^0/, '')}
-                </time>
-              </button>
-            ))}
+                  <time
+                    dateTime={key}
+                    className={classNames(
+                      'mx-auto flex size-8 items-center justify-center rounded-full',
+                      isSelected && 'bg-indigo-700 text-white',
+                      day.isToday && !isSelected && 'text-indigo-600',
+                    )}
+                  >
+                    {day.date.getDate()}
+                  </time>
+                  {hasMeetings ? (
+                    <span
+                      className={classNames(
+                        'mt-1 h-1.5 w-1.5 rounded-full',
+                        isSelected ? 'bg-white' : 'bg-indigo-600',
+                      )}
+                    />
+                  ) : (
+                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-transparent" />
+                  )}
+                </button>
+              )
+            })}
           </div>
           <button
             type="button"
+            onClick={openCreateForm}
             className="mt-8 w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           >
             Add event
           </button>
         </div>
-        <ol className="mt-4 divide-y divide-gray-100 text-sm/6 lg:col-span-7 xl:col-span-8">
-          {meetings.map((meeting) => (
-            <li key={meeting.id} className="relative flex gap-x-6 py-6 xl:static">
-              <img alt="" src={meeting.imageUrl} className="size-14 flex-none rounded-full" />
-              <div className="flex-auto">
-                <h3 className="pr-10 font-semibold text-gray-900 xl:pr-0">{meeting.name}</h3>
-                <dl className="mt-2 flex flex-col text-gray-500 xl:flex-row">
-                  <div className="flex items-start gap-x-3">
-                    <dt className="mt-0.5">
-                      <span className="sr-only">Date</span>
-                      <CalendarIcon aria-hidden="true" className="size-5 text-gray-400" />
-                    </dt>
-                    <dd>
-                      <time dateTime={meeting.datetime}>
-                        {meeting.date} at {meeting.time}
-                      </time>
-                    </dd>
-                  </div>
-                  <div className="mt-2 flex items-start gap-x-3 xl:mt-0 xl:ml-3.5 xl:border-l xl:border-gray-400/50 xl:pl-3.5">
-                    <dt className="mt-0.5">
-                      <span className="sr-only">Location</span>
-                      <MapPinIcon aria-hidden="true" className="size-5 text-gray-400" />
-                    </dt>
-                    <dd>{meeting.location}</dd>
-                  </div>
-                </dl>
-              </div>
-              <Menu as="div" className="absolute top-6 right-0 xl:relative xl:top-auto xl:right-auto xl:self-center">
-                <MenuButton className="relative flex items-center rounded-full text-gray-500 hover:text-gray-600">
-                  <span className="absolute -inset-2" />
-                  <span className="sr-only">Open options</span>
-                  <EllipsisHorizontalIcon aria-hidden="true" className="size-5" />
-                </MenuButton>
+        <div className="mt-4 lg:col-start-5 lg:col-end-13 lg:mt-0">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-gray-900">{formatLongDate(selectedDate)}</h3>
+            <span className="text-sm text-gray-500">
+              {meetingsForSelectedDate.length} meeting{meetingsForSelectedDate.length === 1 ? '' : 's'}
+            </span>
+          </div>
+          {actionError && <p className="mt-2 text-sm text-red-600">{actionError}</p>}
+          <ol className="mt-4 divide-y divide-gray-100 text-sm/6">
+            {meetingsQuery.isLoading ? (
+              <li className="py-6 text-center text-sm text-gray-500">Loading meetings…</li>
+            ) : meetingsQuery.isError ? (
+              <li className="py-6 text-center text-sm text-red-600">
+                Unable to load meetings. Please try again.
+              </li>
+            ) : meetingsForSelectedDate.length === 0 ? (
+              <li className="py-6 text-center text-sm text-gray-500">No meetings scheduled for this date.</li>
+            ) : (
+              meetingsForSelectedDate.map((meeting) => {
+                const scheduledDate = getScheduledDate(meeting)
+                const isoDate = scheduledDate.toISOString()
 
-                <MenuItems
-                  transition
-                  className="absolute right-0 z-10 mt-2 w-36 origin-top-right rounded-md bg-white shadow-lg outline-1 outline-black/5 transition data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
-                >
-                  <div className="py-1">
-                    <MenuItem>
-                      <a
-                        href="#"
-                        className="block px-4 py-2 text-sm text-gray-700 data-focus:bg-gray-100 data-focus:text-gray-900 data-focus:outline-hidden"
+                return (
+                  <li key={meeting.id} className="relative flex gap-x-6 py-6">
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => handleMeetingNavigation(meeting.id)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault()
+                          handleMeetingNavigation(meeting.id)
+                        }
+                      }}
+                      className="flex w-full cursor-pointer flex-col gap-y-2 rounded-lg px-1 py-1 pr-10 text-left transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    >
+                      <h4 className="text-base font-semibold text-gray-900">
+                        {meeting.title ?? 'Untitled meeting'}
+                      </h4>
+                      <dl className="flex flex-col gap-y-2 text-gray-500 xl:flex-row xl:items-center xl:gap-x-6">
+                        <div className="flex items-center gap-x-2">
+                          <CalendarIcon aria-hidden="true" className="size-5 text-gray-400" />
+                          <time dateTime={isoDate}>
+                            {formatTime(scheduledDate)}
+                          </time>
+                        </div>
+                        {meeting.location && (
+                          <div className="flex items-center gap-x-2">
+                            <MapPinIcon aria-hidden="true" className="size-5 text-gray-400" />
+                            <span>{meeting.location}</span>
+                          </div>
+                        )}
+                        <span className="text-xs uppercase tracking-wide text-gray-400">ID: {meeting.id}</span>
+                      </dl>
+                      {meeting.description && (
+                        <p className="text-sm text-gray-600">{meeting.description}</p>
+                      )}
+                    </div>
+                    <Menu as="div" className="absolute top-6 right-0">
+                      <MenuButton
+                        onClick={(event) => event.stopPropagation()}
+                        className="relative flex items-center rounded-full p-1 text-gray-500 hover:text-gray-600"
                       >
-                        Edit
-                      </a>
-                    </MenuItem>
-                    <MenuItem>
-                      <a
-                        href="#"
-                        className="block px-4 py-2 text-sm text-gray-700 data-focus:bg-gray-100 data-focus:text-gray-900 data-focus:outline-hidden"
+                        <span className="absolute -inset-2" />
+                        <span className="sr-only">Open options</span>
+                        <EllipsisHorizontalIcon aria-hidden="true" className="size-5" />
+                      </MenuButton>
+                      <Transition
+                        as={Fragment}
+                        enter="transition ease-out duration-100"
+                        enterFrom="transform scale-95 opacity-0"
+                        enterTo="transform scale-100 opacity-100"
+                        leave="transition ease-in duration-75"
+                        leaveFrom="transform scale-100 opacity-100"
+                        leaveTo="transform scale-95 opacity-0"
                       >
-                        Cancel
-                      </a>
-                    </MenuItem>
-                  </div>
-                </MenuItems>
-              </Menu>
-            </li>
-          ))}
-        </ol>
+                         <MenuItems className="absolute right-0 z-10 mt-2 w-40 origin-top-right rounded-md bg-white py-1 text-sm text-gray-700 shadow-lg ring-1 ring-black/5 focus:outline-none">
+                          <MenuItem>
+                            {({ active, close }) => (
+                              <button
+                                type="button"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  close()
+                                  openEditForm(meeting)
+                                }}
+                                className={classNames(
+                                  'flex w-full px-4 py-2 text-left',
+                                  active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
+                                )}
+                              >
+                                Edit
+                              </button>
+                            )}
+                          </MenuItem>
+                          <MenuItem disabled={cancelMeeting.isPending}>
+                            {({ active, close }) => (
+                              <button
+                                type="button"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  close()
+                                  void handleCancelMeeting(meeting)
+                                }}
+                                className={classNames(
+                                  'flex w-full px-4 py-2 text-left',
+                                  active ? 'bg-gray-100 text-red-600' : 'text-red-600',
+                                  cancelMeeting.isPending && 'opacity-50',
+                                )}
+                                disabled={cancelMeeting.isPending}
+                              >
+                                Cancel
+                              </button>
+                            )}
+                          </MenuItem>
+                        </MenuItems>
+                      </Transition>
+                    </Menu>
+                  </li>
+                )
+              })
+            )}
+          </ol>
+        </div>
       </div>
+      <Transition show={isFormOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-50" onClose={closeForm}>
+          <DialogBackdrop className="fixed inset-0 bg-black/40" />
+          <div className="fixed inset-0 flex items-center justify-center p-4">
+            <TransitionChild
+              enter="ease-out duration-200"
+              enterFrom="translate-y-4 opacity-0 sm:translate-y-0 sm:scale-95"
+              enterTo="translate-y-0 opacity-100 sm:scale-100"
+              leave="ease-in duration-150"
+              leaveFrom="translate-y-0 opacity-100 sm:scale-100"
+              leaveTo="translate-y-4 opacity-0 sm:translate-y-0 sm:scale-95"
+            >
+              <DialogPanel className="w-full max-w-md transform overflow-hidden rounded-lg bg-white p-6 shadow-xl">
+                <DialogTitle className="text-lg font-semibold text-gray-900">
+                  {formMode === 'create' ? 'Create meeting' : 'Edit meeting'}
+                </DialogTitle>
+                <p className="mt-1 text-sm text-gray-500">
+                  Meetings created here can be opened for live transcription and note taking.
+                </p>
+                {formError && <p className="mt-3 text-sm text-red-600">{formError}</p>}
+                <form className="mt-4 space-y-4" onSubmit={handleSubmit}>
+                  <div>
+                    <label htmlFor="meeting-title" className="block text-sm font-medium text-gray-700">
+                      Title
+                    </label>
+                    <input
+                      id="meeting-title"
+                      name="title"
+                      value={formState.title}
+                      onChange={(event) =>
+                        setFormState((prev) => ({ ...prev, title: event.target.value }))
+                      }
+                      required
+                      className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      placeholder="e.g. Client consultation"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="meeting-datetime" className="block text-sm font-medium text-gray-700">
+                      Date &amp; time
+                    </label>
+                    <input
+                      id="meeting-datetime"
+                      name="scheduledFor"
+                      type="datetime-local"
+                      value={formState.scheduledFor}
+                      onChange={(event) =>
+                        setFormState((prev) => ({ ...prev, scheduledFor: event.target.value }))
+                      }
+                      required
+                      className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="meeting-location" className="block text-sm font-medium text-gray-700">
+                      Location
+                    </label>
+                    <input
+                      id="meeting-location"
+                      name="location"
+                      value={formState.location}
+                      onChange={(event) =>
+                        setFormState((prev) => ({ ...prev, location: event.target.value }))
+                      }
+                      className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      placeholder="Optional"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="meeting-description" className="block text-sm font-medium text-gray-700">
+                      Notes
+                    </label>
+                    <textarea
+                      id="meeting-description"
+                      name="description"
+                      value={formState.description}
+                      onChange={(event) =>
+                        setFormState((prev) => ({ ...prev, description: event.target.value }))
+                      }
+                      rows={3}
+                      className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      placeholder="Optional context for this meeting"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={closeForm}
+                      disabled={isSubmitting}
+                      className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Close
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isSubmitting ? 'Saving…' : formMode === 'create' ? 'Create meeting' : 'Save changes'}
+                    </button>
+                  </div>
+                </form>
+              </DialogPanel>
+            </TransitionChild>
+          </div>
+        </Dialog>
+      </Transition>
     </div>
   )
 }
