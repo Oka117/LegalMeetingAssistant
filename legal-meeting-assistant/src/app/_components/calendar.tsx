@@ -1,3 +1,4 @@
+'use client'
 import {
   CalendarIcon,
   ChevronLeftIcon,
@@ -5,109 +6,358 @@ import {
   EllipsisHorizontalIcon,
   MapPinIcon,
 } from '@heroicons/react/20/solid'
-import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
+// import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 
-const meetings = [
-  {
-    id: 1,
-    date: 'January 10th, 2022',
-    time: '5:00 PM',
-    datetime: '2022-01-10T17:00',
-    name: 'Leslie Alexander',
-    imageUrl:
-      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-    location: 'Starbucks',
-  },
-  {
-    id: 2,
-    date: 'January 12th, 2022',
-    time: '3:00 PM',
-    datetime: '2022-01-12T15:00',
-    name: 'Michael Foster',
-    imageUrl:
-      'https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-    location: 'Tim Hortons',
-  },
-  {
-    id: 3,
-    date: 'January 12th, 2022',
-    time: '5:00 PM',
-    datetime: '2022-01-12T17:00',
-    name: 'Dries Vincent',
-    imageUrl:
-      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-    location: 'Costa Coffee at Braehead',
-  },
-  {
-    id: 4,
-    date: 'January 14th, 2022',
-    time: '10:00 AM',
-    datetime: '2022-01-14T10:00',
-    name: 'Lindsay Walton',
-    imageUrl:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-    location: 'Silverburn',
-  },
-  {
-    id: 5,
-    date: 'January 14th, 2022',
-    time: '12:00 PM',
-    datetime: '2022-01-14T12:00',
-    name: 'Courtney Henry',
-    imageUrl:
-      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-    location: 'The Glasgow Green',
-  },
-]
-const days = [
-  { date: '2021-12-27' },
-  { date: '2021-12-28' },
-  { date: '2021-12-29' },
-  { date: '2021-12-30' },
-  { date: '2021-12-31' },
-  { date: '2022-01-01', isCurrentMonth: true },
-  { date: '2022-01-02', isCurrentMonth: true },
-  { date: '2022-01-03', isCurrentMonth: true },
-  { date: '2022-01-04', isCurrentMonth: true },
-  { date: '2022-01-05', isCurrentMonth: true },
-  { date: '2022-01-06', isCurrentMonth: true },
-  { date: '2022-01-07', isCurrentMonth: true },
-  { date: '2022-01-08', isCurrentMonth: true },
-  { date: '2022-01-09', isCurrentMonth: true },
-  { date: '2022-01-10', isCurrentMonth: true },
-  { date: '2022-01-11', isCurrentMonth: true },
-  { date: '2022-01-12', isCurrentMonth: true, isToday: true },
-  { date: '2022-01-13', isCurrentMonth: true },
-  { date: '2022-01-14', isCurrentMonth: true },
-  { date: '2022-01-15', isCurrentMonth: true },
-  { date: '2022-01-16', isCurrentMonth: true },
-  { date: '2022-01-17', isCurrentMonth: true },
-  { date: '2022-01-18', isCurrentMonth: true },
-  { date: '2022-01-19', isCurrentMonth: true },
-  { date: '2022-01-20', isCurrentMonth: true },
-  { date: '2022-01-21', isCurrentMonth: true },
-  { date: '2022-01-22', isCurrentMonth: true, isSelected: true },
-  { date: '2022-01-23', isCurrentMonth: true },
-  { date: '2022-01-24', isCurrentMonth: true },
-  { date: '2022-01-25', isCurrentMonth: true },
-  { date: '2022-01-26', isCurrentMonth: true },
-  { date: '2022-01-27', isCurrentMonth: true },
-  { date: '2022-01-28', isCurrentMonth: true },
-  { date: '2022-01-29', isCurrentMonth: true },
-  { date: '2022-01-30', isCurrentMonth: true },
-  { date: '2022-01-31', isCurrentMonth: true },
-  { date: '2022-02-01' },
-  { date: '2022-02-02' },
-  { date: '2022-02-03' },
-  { date: '2022-02-04' },
-  { date: '2022-02-05' },
-  { date: '2022-02-06' },
-]
+// const meetings = [
+//   {
+//     id: 1,
+//     date: 'January 10th, 2022',
+//     time: '5:00 PM',
+//     datetime: '2022-01-10T17:00',
+//     name: 'Leslie Alexander',
+//     imageUrl:
+//       'https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+//     location: 'Starbucks',
+//   },
+//   {
+//     id: 2,
+//     date: 'January 12th, 2022',
+//     time: '3:00 PM',
+//     datetime: '2022-01-12T15:00',
+//     name: 'Michael Foster',
+//     imageUrl:
+//       'https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+//     location: 'Tim Hortons',
+//   },
+//   {
+//     id: 3,
+//     date: 'January 12th, 2022',
+//     time: '5:00 PM',
+//     datetime: '2022-01-12T17:00',
+//     name: 'Dries Vincent',
+//     imageUrl:
+//       'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+//     location: 'Costa Coffee at Braehead',
+//   },
+//   {
+//     id: 4,
+//     date: 'January 14th, 2022',
+//     time: '10:00 AM',
+//     datetime: '2022-01-14T10:00',
+//     name: 'Lindsay Walton',
+//     imageUrl:
+//       'https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+//     location: 'Silverburn',
+//   },
+//   {
+//     id: 5,
+//     date: 'January 14th, 2022',
+//     time: '12:00 PM',
+//     datetime: '2022-01-14T12:00',
+//     name: 'Courtney Henry',
+//     imageUrl:
+//       'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
+//     location: 'The Glasgow Green',
+//   },
+// ]
+// const days = [
+//   { date: '2021-12-27' },
+//   { date: '2021-12-28' },
+//   { date: '2021-12-29' },
+//   { date: '2021-12-30' },
+//   { date: '2021-12-31' },
+//   { date: '2022-01-01', isCurrentMonth: true },
+//   { date: '2022-01-02', isCurrentMonth: true },
+//   { date: '2022-01-03', isCurrentMonth: true },
+//   { date: '2022-01-04', isCurrentMonth: true },
+//   { date: '2022-01-05', isCurrentMonth: true },
+//   { date: '2022-01-06', isCurrentMonth: true },
+//   { date: '2022-01-07', isCurrentMonth: true },
+//   { date: '2022-01-08', isCurrentMonth: true },
+//   { date: '2022-01-09', isCurrentMonth: true },
+//   { date: '2022-01-10', isCurrentMonth: true },
+//   { date: '2022-01-11', isCurrentMonth: true },
+//   { date: '2022-01-12', isCurrentMonth: true, isToday: true },
+//   { date: '2022-01-13', isCurrentMonth: true },
+//   { date: '2022-01-14', isCurrentMonth: true },
+//   { date: '2022-01-15', isCurrentMonth: true },
+//   { date: '2022-01-16', isCurrentMonth: true },
+//   { date: '2022-01-17', isCurrentMonth: true },
+//   { date: '2022-01-18', isCurrentMonth: true },
+//   { date: '2022-01-19', isCurrentMonth: true },
+//   { date: '2022-01-20', isCurrentMonth: true },
+//   { date: '2022-01-21', isCurrentMonth: true },
+//   { date: '2022-01-22', isCurrentMonth: true, isSelected: true },
+//   { date: '2022-01-23', isCurrentMonth: true },
+//   { date: '2022-01-24', isCurrentMonth: true },
+//   { date: '2022-01-25', isCurrentMonth: true },
+//   { date: '2022-01-26', isCurrentMonth: true },
+//   { date: '2022-01-27', isCurrentMonth: true },
+//   { date: '2022-01-28', isCurrentMonth: true },
+//   { date: '2022-01-29', isCurrentMonth: true },
+//   { date: '2022-01-30', isCurrentMonth: true },
+//   { date: '2022-01-31', isCurrentMonth: true },
+//   { date: '2022-02-01' },
+//   { date: '2022-02-02' },
+//   { date: '2022-02-03' },
+//   { date: '2022-02-04' },
+//   { date: '2022-02-05' },
+//   { date: '2022-02-06' },
+// ]
 
-export default function Example() {
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogPanel,
+  DialogTitle,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuItems,
+  Transition,
+  TransitionChild,
+} from '@headlessui/react'
+import { Fragment, useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
+
+import { api, type RouterOutputs } from '~/trpc/react'
+
+function classNames(...classes: Array<string | false | null | undefined>) {
+  return classes.filter(Boolean).join(' ')
+}
+
+type Meeting = RouterOutputs['meeting']['list'][number]
+
+type FormState = {
+  title: string
+  scheduledFor: string
+  location: string
+  description: string
+}
+
+const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+const pad = (value: number) => value.toString().padStart(2, '0')
+
+const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1)
+
+const addMonths = (date: Date, amount: number) =>
+  new Date(date.getFullYear(), date.getMonth() + amount, 1)
+
+const isSameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate()
+
+const startOfWeek = (date: Date) => {
+  const result = new Date(date)
+  const day = result.getDay() // Sunday = 0
+  const diff = (day + 6) % 7 // convert to Monday = 0
+  result.setDate(result.getDate() - diff)
+  result.setHours(0, 0, 0, 0)
+  return result
+}
+
+const buildCalendarDays = (month: Date) => {
+  const firstVisibleDay = startOfWeek(startOfMonth(month))
+  return Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(firstVisibleDay)
+    date.setDate(firstVisibleDay.getDate() + index)
+    return {
+      date,
+      isCurrentMonth: date.getMonth() === month.getMonth(),
+      isToday: isSameDay(date, new Date()),
+    }
+  })
+}
+
+const toDateKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+
+const formatMonthLabel = (date: Date) =>
+  date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+
+const formatLongDate = (date: Date) =>
+  date.toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  })
+
+const formatTime = (date: Date) =>
+  date.toLocaleTimeString(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+const formatDatetimeLocal = (date: Date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
+    date.getMinutes(),
+  )}`
+
+const getScheduledDate = (meeting: Meeting) => new Date(meeting.scheduledFor)
+
+const defaultFormState = (date: Date): FormState => {
+  const scheduled = new Date(date)
+  scheduled.setHours(9, 0, 0, 0)
+  return {
+    title: '',
+    scheduledFor: formatDatetimeLocal(scheduled),
+    location: '',
+    description: '',
+  }
+}
+
+export default function CalendarBox() {
+  const router = useRouter()
+  const [currentMonth, setCurrentMonth] = useState<Date>(() => startOfMonth(new Date()))
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date())
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [formMode, setFormMode] = useState<'create' | 'edit'>('create')
+  const [formState, setFormState] = useState<FormState>(() => defaultFormState(new Date()))
+  const [editingMeeting, setEditingMeeting] = useState<Meeting | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const utils = api.useUtils()
+  const meetingsQuery = api.meeting.list.useQuery()
+  const createMeeting = api.meeting.create.useMutation({
+    onSuccess: async (meeting) => {
+      await utils.meeting.list.invalidate()
+      const scheduledDate = getScheduledDate(meeting)
+      setSelectedDate(scheduledDate)
+      setCurrentMonth(startOfMonth(scheduledDate))
+      closeForm()
+    },
+  })
+  const updateMeeting = api.meeting.update.useMutation({
+    onSuccess: async (meeting) => {
+      await utils.meeting.list.invalidate()
+      const scheduledDate = getScheduledDate(meeting)
+      setSelectedDate(scheduledDate)
+      setCurrentMonth(startOfMonth(scheduledDate))
+      closeForm()
+    },
+  })
+  const cancelMeeting = api.meeting.cancel.useMutation({
+    onSuccess: async () => {
+      await utils.meeting.list.invalidate()
+    },
+  })
+
+  const isSubmitting = createMeeting.isPending || updateMeeting.isPending
+
+  const meetingsByDate = useMemo(() => {
+    const map = new Map<string, Meeting[]>()
+    meetingsQuery.data?.forEach((meeting) => {
+      const key = toDateKey(getScheduledDate(meeting))
+      if (!map.has(key)) map.set(key, [])
+      map.get(key)?.push(meeting)
+    })
+    map.forEach((entries) =>
+      entries.sort(
+        (a, b) => getScheduledDate(a).getTime() - getScheduledDate(b).getTime(),
+      ),
+    )
+    return map
+  }, [meetingsQuery.data])
+
+  const selectedKey = toDateKey(selectedDate)
+  const meetingsForSelectedDate = meetingsByDate.get(selectedKey) ?? []
+
+  const days = useMemo(() => buildCalendarDays(currentMonth), [currentMonth])
+
+  const openCreateForm = () => {
+    setFormMode('create')
+    setEditingMeeting(null)
+    setFormState(defaultFormState(selectedDate))
+    setFormError(null)
+    setIsFormOpen(true)
+  }
+
+  const openEditForm = (meeting: Meeting) => {
+    setFormMode('edit')
+    setEditingMeeting(meeting)
+    const scheduled = getScheduledDate(meeting)
+    setFormState({
+      title: meeting.title ?? '',
+      scheduledFor: formatDatetimeLocal(scheduled),
+      location: meeting.location ?? '',
+      description: meeting.description ?? '',
+    })
+    setFormError(null)
+    setIsFormOpen(true)
+  }
+
+  const closeForm = () => {
+    if (isSubmitting) return
+    setIsFormOpen(false)
+    setEditingMeeting(null)
+    setFormError(null)
+    setFormState(defaultFormState(selectedDate))
+  }
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setFormError(null)
+
+    const title = formState.title.trim()
+    if (!title) {
+      setFormError('Please provide a meeting title.')
+      return
+    }
+
+    const scheduledDate = new Date(formState.scheduledFor)
+    if (Number.isNaN(scheduledDate.getTime())) {
+      setFormError('Please choose a valid date and time.')
+      return
+    }
+
+    const location = formState.location.trim()
+    const description = formState.description.trim()
+
+    const payload = {
+      title,
+      scheduledFor: scheduledDate.toISOString(),
+      location: location ? location : null,
+      description: description ? description : null,
+    }
+
+    try {
+      if (formMode === 'create') {
+        await createMeeting.mutateAsync(payload)
+      } else if (editingMeeting) {
+        await updateMeeting.mutateAsync({ id: editingMeeting.id, ...payload })
+      }
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Failed to save meeting.')
+    }
+  }
+
+  const handleCancelMeeting = async (meeting: Meeting) => {
+    setActionError(null)
+    const confirmed = window.confirm(`Cancel meeting "${meeting.title ?? 'Untitled'}"?`)
+    if (!confirmed) return
+
+    try {
+      await cancelMeeting.mutateAsync({ id: meeting.id })
+      if (meetingsForSelectedDate.length <= 1) {
+        setSelectedDate(new Date())
+        setCurrentMonth(startOfMonth(new Date()))
+      }
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Failed to cancel meeting.')
+    }
+  }
+
+  const handleMeetingNavigation = (meetingId: string) => {
+    router.push(`/meeting?meetingId=${meetingId}`)
+  }
+
   return (
     <div>
-      <h2 className="text-base font-semibold text-gray-900">Upcoming meetings</h2>
+      <h2 className="text-base font-semibold text-gray-900">Calendar</h2>
+      <p className="mt-1 text-sm text-gray-500">Select a date to view and manage meetings.</p>
       <div className="lg:grid lg:grid-cols-12 lg:gap-x-16">
         <div className="mt-10 text-center lg:col-start-8 lg:col-end-13 lg:row-start-1 lg:mt-9 xl:col-start-9">
           <div className="flex items-center text-gray-900">

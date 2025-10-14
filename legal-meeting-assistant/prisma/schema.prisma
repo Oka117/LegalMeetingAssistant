@@ -77,6 +77,11 @@ model VerificationToken {
 model Meeting {
   id          String           @id @default(cuid())
   title       String?
+  description String?
+  location    String?
+  scheduledFor DateTime        @default(now())
+  canceled    Boolean          @default(false)
+  updatedAt   DateTime         @updatedAt
   createdAt   DateTime         @default(now())
   transcripts TranscriptLine[]
   consents    Consent[]
