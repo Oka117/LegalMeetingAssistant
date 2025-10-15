@@ -14,8 +14,7 @@ import { ZodError } from "zod";
 
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
-// Define a NextHeaders type, compatible with v14/v15
-type NextHeaders = Awaited<ReturnType<typeof headers>>;
+
 /**
  * 1. CONTEXT
  *
@@ -28,6 +27,8 @@ type NextHeaders = Awaited<ReturnType<typeof headers>>;
  *
  * @see https://trpc.io/docs/server/context
  */
+// Define a NextHeaders type, compatible with v14/v15
+type NextHeaders = Awaited<ReturnType<typeof headers>>;
 export const createTRPCContext = async (opts: { headers: NextHeaders }) => {
   const session = await auth();
 
@@ -43,7 +44,7 @@ export const createTRPCContext = async (opts: { headers: NextHeaders }) => {
  *   const caller = appRouter.createCaller(await createContext());
  */
 export async function createContext() {
-   const h = await headers();  
+  const h = await headers();  
   return createTRPCContext({ headers: h });
 }
 
@@ -137,6 +138,7 @@ export const protectedProcedure = t.procedure
     }
     return next({
       ctx: {
+        ...ctx,
         // infers the `session` as non-nullable
         session: { ...ctx.session, user: ctx.session.user },
       },

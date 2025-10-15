@@ -192,7 +192,7 @@ export default function CalendarBox() {
   }
 
   const closeForm = () => {
-    if (isSubmitting) return
+    // if (isSubmitting) return
     setIsFormOpen(false)
     setEditingMeeting(null)
     setFormError(null)
