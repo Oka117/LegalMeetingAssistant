@@ -8,12 +8,14 @@
  */
 
 import { initTRPC, TRPCError } from "@trpc/server";
+import { headers } from "next/headers";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
-
+// Define a NextHeaders type, compatible with v14/v15
+type NextHeaders = Awaited<ReturnType<typeof headers>>;
 /**
  * 1. CONTEXT
  *
@@ -26,7 +28,7 @@ import { db } from "~/server/db";
  *
  * @see https://trpc.io/docs/server/context
  */
-export const createTRPCContext = async (opts: { headers: Headers }) => {
+export const createTRPCContext = async (opts: { headers: NextHeaders }) => {
   const session = await auth();
 
   return {
@@ -41,7 +43,8 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
  *   const caller = appRouter.createCaller(await createContext());
  */
 export async function createContext() {
-  return createTRPCContext();
+   const h = await headers();  
+  return createTRPCContext({ headers: h });
 }
 
 /**

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import MeetingLiveSTT from "./MeetingLiveSTT";
 
 import { appRouter } from "~/server/api/root";
@@ -17,16 +17,41 @@ interface STTWindowProps {
 export default async function STTWindow({ meetingId }: STTWindowProps) {
   // create a tRPC caller, query data from server directly
   const caller = appRouter.createCaller(await createContext());
+  // navigation loads the closest scheduled meeting instead of creating a new one, 
+  // redirecting to the calendar if none exist.
+  type MeetingResult = Awaited<ReturnType<typeof caller.meeting.byId>>;
+  let meeting: MeetingResult | null = null;
 
-   // Fetch an existing meeting or create a new one for live STT
-  const meeting = meetingId
-    ? await caller.meeting.byId({ id: meetingId })
-    : await caller.transcript.upsertMeeting({
-        title: "Live STT",
-      });
+  if (meetingId) {
+    try {
+      meeting = await caller.meeting.byId({ id: meetingId });
+    } catch (error) {
+      redirect("/calendar");
+    }
+  } else {
+    const meetings = await caller.meeting.list();
+
+    const now = Date.now();
+    meeting = meetings.reduce<typeof meetings[number] | null>((closest, current) => {
+      if (!current.scheduledFor) return closest;
+      if (current.canceled) return closest;
+
+      const scheduledTime = new Date(current.scheduledFor).getTime();
+      const diff = Math.abs(scheduledTime - now);
+
+      if (!closest) {
+        return current;
+      }
+
+      const closestTime = new Date(closest.scheduledFor).getTime();
+      const closestDiff = Math.abs(closestTime - now);
+
+      return diff < closestDiff ? current : closest;
+    }, null);
+  }
 
   if (!meeting) {
-    notFound();
+    redirect("/calendar");
   }
 
   const scheduledFor = meeting.scheduledFor ? new Date(meeting.scheduledFor) : null;

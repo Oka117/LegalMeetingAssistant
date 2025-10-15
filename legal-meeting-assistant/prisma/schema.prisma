@@ -63,6 +63,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   posts         Post[]
+  meetings      Meeting[]
 }
 
 model VerificationToken {
@@ -84,6 +85,8 @@ model Meeting {
   createdAt    DateTime         @default(now())
   transcripts  TranscriptLine[]
   consents     Consent[]
+  owner        User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId      String
 }
 
 model TranscriptLine {

@@ -1,6 +1,8 @@
+import type { PrismaClient } from "@prisma/client";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { createTRPCRouter, publicProcedure } from "../trpc";
+import { createTRPCRouter, protectedProcedure } from "../trpc";
 
 const baseMeetingInput = z.object({
   title: z.string().trim().min(1, "Title is required"),
@@ -8,9 +10,25 @@ const baseMeetingInput = z.object({
   location: z.string().trim().min(1).optional().nullable(),
   description: z.string().trim().min(1).optional().nullable(),
 });
+type ProtectedContext = {
+  db: PrismaClient;
+  session: { user: { id: string } };
+};
+
+const ensureMeetingOwnership = async (ctx: ProtectedContext, id: string) => {
+  const meeting = await ctx.db.meeting.findFirst({
+    where: { id, ownerId: ctx.session.user.id },
+  });
+
+  if (!meeting) {
+    throw new TRPCError({ code: "NOT_FOUND" });
+  }
+
+  return meeting;
+};
 
 export const meetingRouter = createTRPCRouter({
-  list: publicProcedure
+  list: protectedProcedure
     .input(z.object({ includeCanceled: z.boolean().optional() }).optional())
     .query(async ({ ctx, input }) => {
       const includeCanceled = input?.includeCanceled ?? false;
@@ -21,26 +39,29 @@ export const meetingRouter = createTRPCRouter({
       });
     }),
 
-  byId: publicProcedure
+  byId: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
-      return ctx.db.meeting.findUnique({ where: { id: input.id } });
+      return ensureMeetingOwnership(ctx, input.id);
     }),
 
-  create: publicProcedure.input(baseMeetingInput).mutation(async ({ ctx, input }) => {
+  create: protectedProcedure.input(baseMeetingInput).mutation(async ({ ctx, input }) => {
     return ctx.db.meeting.create({
       data: {
         title: input.title,
         scheduledFor: new Date(input.scheduledFor),
         location: input.location ?? null,
         description: input.description ?? null,
+        ownerId: ctx.session.user.id,
       },
     });
   }),
 
-  update: publicProcedure
+  update: protectedProcedure
     .input(baseMeetingInput.extend({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
+      await ensureMeetingOwnership(ctx, input.id);
+
       return ctx.db.meeting.update({
         where: { id: input.id },
         data: {
@@ -52,9 +73,11 @@ export const meetingRouter = createTRPCRouter({
       });
     }),
 
-  cancel: publicProcedure
+  cancel: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
+      await ensureMeetingOwnership(ctx, input.id);
+      
       return ctx.db.meeting.update({
         where: { id: input.id },
         data: { canceled: true },
