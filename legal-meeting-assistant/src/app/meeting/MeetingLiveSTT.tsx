@@ -223,9 +223,9 @@ export default function MeetingLiveSTT({
         uploadAudio(blob);
       };
 
-      // Every 1s, send the audio chunk to server
+      // Every 3s, send the audio chunk to server
       // call recorder.ondataavailable
-      const timeslice = 1000;
+      const timeslice = 3000;
       recorder.start(timeslice);
     } catch (err) {
       console.error("Failed to start recording", err);

@@ -78,7 +78,7 @@ const SummaryBoard = (props: { meetingId: string }) => {
         throw new Error('No transcripts available to generate summary');
       }
 
-      const response = await fetch('/api/meeting/summary', {
+      const response = await fetch('/api/meeting/suggestion', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -92,7 +92,11 @@ const SummaryBoard = (props: { meetingId: string }) => {
         throw new Error(`Failed to fetch summary: ${response.statusText}`);
       }
       const result = await response.json();
-      const summary = result?.data?.summary ?? '';
+      const summary = typeof result?.summary === 'string' ? result.summary : typeof result?.data?.summary === 'string' ? result.data.summary : '';
+
+      if (result?.error && !summary?.trim()) {
+        throw new Error('Suggestion response did not contain any summary content');
+      }
       // console.log('Fetched summary data:', result.data);
       if (!summary.trim()) {
         throw new Error('Summary response did not contain any content');

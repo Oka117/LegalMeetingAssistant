@@ -20,10 +20,20 @@ MODEL_FOLDER = "model/"
 if not os.path.exists(MODEL_FOLDER):
     os.makedirs(MODEL_FOLDER)
 # whisperx model
-model = whisperx.load_model("small", "cpu", compute_type="int8", download_root=MODEL_FOLDER)
+whisper_model = whisperx.load_model("small", "cpu", compute_type="int8", download_root=MODEL_FOLDER)
 model_a, metadata = whisperx.load_align_model(language_code="en", device="cpu", model_dir=MODEL_FOLDER)
-diarize_model = whisperx.diarize.DiarizationPipeline(model_name="pyannote/speaker-diarization-3.1", device="cpu", use_auth_token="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")
+# diarize_model = whisperx.diarize.DiarizationPipeline(model_name="pyannote/speaker-diarization-3.1", device="cpu", use_auth_token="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")
+diarize_model = whisperx.diarize.DiarizationPipeline(
+    model_name="pyannote/speaker-diarization-3.1",
+    device="cpu",
+    use_auth_token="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"
+)
 
+
+# meeting summary model
+T5_MODEL_NAME = "google/flan-t5-small"
+t5_tokenizer = T5Tokenizer.from_pretrained(T5_MODEL_NAME)
+t5_model = T5ForConditionalGeneration.from_pretrained(T5_MODEL_NAME)
 
 """This API is used to upload voice files."""
 @api.post("/meeting/upload/audio/{meeting_id}")
@@ -42,7 +52,7 @@ def upload_audio(request, meeting_id: str, file: UploadedFile = File(...)):
 
     # read audio file
     audio = whisperx.load_audio(file_path)
-    result = model.transcribe(audio, language="en", batch_size=4)
+    result = whisper_model.transcribe(audio, language="en", batch_size=4)
     print("Segments:", result["segments"])
 
     # align the result
@@ -102,10 +112,10 @@ def get_transcript(request, meeting_id: str):
 
 def summarize_meeting(transcript: str):
     """Summarize the meeting transcript into a single narrative summary."""
-    # Load model
-    model_name = "google/flan-t5-small"
-    tokenizer = T5Tokenizer.from_pretrained(model_name)
-    model = T5ForConditionalGeneration.from_pretrained(model_name)
+    # # Load model
+    # model_name = "google/flan-t5-small"
+    # tokenizer = T5Tokenizer.from_pretrained(model_name)
+    # model = T5ForConditionalGeneration.from_pretrained(model_name)
 
     prompt = f"""
     Provide a concise and coherent summary of the following meeting transcript.
@@ -126,11 +136,11 @@ def summarize_meeting(transcript: str):
     # Transcript: {transcript}
     # """
     # meeting_notes = model.generate(inputs)
-    inputs = tokenizer.encode(
+    inputs = t5_tokenizer.encode(
         prompt,
         return_tensors="pt",
         truncation=True,
-        max_length=tokenizer.model_max_length,
+        max_length=t5_tokenizer.model_max_length,
     )
 
 
@@ -139,14 +149,14 @@ def summarize_meeting(transcript: str):
     # Transcript: {transcript}
     # """
     # realtime_updates = model.generate(inputs)
-    summary_tokens = model.generate(inputs, max_length=256, early_stopping=True)
+    summary_tokens = t5_model.generate(inputs, max_length=256, early_stopping=True)
 
     return {
         # "bullet_points": tokenizer.decode(bullet_points[0], skip_special_tokens=True),
         # "stt_summary": tokenizer.decode(stt_summary[0], skip_special_tokens=True),
         # "meeting_notes": tokenizer.decode(meeting_notes[0], skip_special_tokens=True),
         # "realtime_updates": tokenizer.decode(realtime_updates[0], skip_special_tokens=True)
-        "summary": tokenizer.decode(summary_tokens[0], skip_special_tokens=True)
+        "summary": t5_tokenizer.decode(summary_tokens[0], skip_special_tokens=True)
     }
 
 
@@ -182,54 +192,56 @@ def generate_summary(request, data: TranscriptSchema):
     return result
 
 @api.get("/meeting/summary/{meeting_id}")
-def get_summary(request, meeting_id: int):
-    """This API is used to get the summary of the meeting.
+def get_summary(request, meeting_id: str):
+    """Return an STT-based summary for the requested meeting."""
 
-    Args:
-        request (_type_): _description_
-        file (bytes, optional): _description_. Defaults to None.
-
-    Returns:
-        _type_: _description_
-    """
-
-    result = {
-        "data": {
-            # "bullet_points": [
-            #     'Client\'s main reason for contract termination is delivery delay',
-            #     'Opposing counsel agreed to extend project deadline by 30 days',
-            #     'Both parties agreed to provide revised timeline next week',
-            #     'Need to prepare alternative options for breach of contract compensation clauses'
-            # ],
-            # "stt_summary": [
-            #     'Meeting start time: 14:00',
-            #     'Participants: 3 clients, 2 from our side',
-            #     'Main topic: Contract execution dispute resolution',
-            #     'Next meeting time: Next Friday 10:00'
-            # ],
-            # "meeting_notes": [
-            #     'Client concerns: Delivery quality and timeline',
-            #     'Our position: Willing to negotiate but need to reserve right to claim liability',
-            #     'Consensus reached: Phased delivery acceptance',
-            #     'Action item: Draft supplementary agreement'
-            # ],
-            # "realtime_updates": [
-            #     '14:05 - Client raised delivery delay issue',
-            #     '14:15 - Technical team explained delay reasons',
-            #     '14:25 - Both parties agreed to extend delivery deadline',
-            #     '14:35 - Determined responsibility for drafting supplementary agreement'
-            # ]
-            "summary": (
-                "The parties reviewed the delivery delays, agreed to extend the deadline by thirty days, "
-                "and aligned on preparing a revised project timeline. The technical team committed to explain "
-                "the root causes in writing, while legal counsel will draft a supplementary agreement and "
-                "prepare alternative compensation options ahead of the next meeting."
-            )
+    try:
+        meeting_record = MeetingTranscript.objects.get(meeting_id=meeting_id)
+    except MeetingTranscript.DoesNotExist:
+        return {
+            "meeting_id": meeting_id,
+            "data": {"summary": ""},
+            "status": "pending",
+            "error": "Meeting transcript not found."
         }
+
+    if not meeting_record.typescripts:
+        return {
+            "meeting_id": meeting_id,
+            "data": {"summary": ""},
+            "status": meeting_record.status,
+            "error": "Transcript is empty."
+        }
+
+    try:
+        transcript_segments = json.loads(meeting_record.typescripts)
+    except json.JSONDecodeError:
+        return {
+            "meeting_id": meeting_id,
+            "data": {"summary": ""},
+            "status": meeting_record.status,
+            "error": "Stored transcript is not valid JSON."
+        }
+
+    transcript_text = " ".join(
+        segment.get("text", "") for segment in transcript_segments if isinstance(segment, dict)
+    ).strip()
+
+    if not transcript_text:
+        return {
+            "meeting_id": meeting_id,
+            "data": {"summary": ""},
+            "status": meeting_record.status,
+            "error": "Transcript does not contain any text to summarize."
+        }
+
+    summary = summarize_meeting(transcript_text)
+
+    return {
+        "meeting_id": meeting_id,
+        "status": meeting_record.status,
+        "data": summary,
     }
-
-    return result
-
 
 def make_suggestions(transcript_text: str):
     client = OpenAI(
@@ -254,6 +266,7 @@ You are communicating with a client who is facing a series of issues and seeks b
 The following content is the chat history of your communication with the client. The client has consulted you on a series of issues. You need to provide the client with both legal and non-legal suggestions
 
 # tasks
+- Summarize meeting content
 - Analyze the client's issues
 - Provide legal suggestions for these issues
 - Provide non-legal suggestions for these issues
@@ -265,6 +278,9 @@ The following content is the chat history of your communication with the client.
 # response format
 - Only return json data, no other tag.
 {
+    "summary": [
+      "summaryText"
+    ],
     "problems": [
       "problem1",
       "problem2"
@@ -281,6 +297,7 @@ The following content is the chat history of your communication with the client.
 
 Return EXACTLY this JSON structure with no other content:
 {
+    "summary":[],
     "problems": [],
     "legal_suggestions": [],
     "non_legal_suggestions": []
