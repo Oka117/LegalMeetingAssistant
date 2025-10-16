@@ -98,8 +98,8 @@ const SummaryBoard = (props: { meetingId: string }) => {
   };
 
   return (
-  <div className="mt-12">
-    <div className="bg-white rounded-lg shadow-md p-4 w-full mx-auto h-full">
+  <div className="w-full">
+    <div className="h-full w-full rounded-lg bg-white p-4 shadow-md">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-xl font-bold text-gray-800">Meeting Summary Board</h2>
         <button
