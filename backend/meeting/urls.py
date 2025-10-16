@@ -101,42 +101,52 @@ def get_transcript(request, meeting_id: str):
     }
 
 def summarize_meeting(transcript: str):
-    """This function summarizes the meeting transcript into bullet points, stt summary, meeting notes, and realtime updates."""
+    """Summarize the meeting transcript into a single narrative summary."""
     # Load model
     model_name = "google/flan-t5-small"
     tokenizer = T5Tokenizer.from_pretrained(model_name)
     model = T5ForConditionalGeneration.from_pretrained(model_name)
 
     prompt = f"""
-    Summarize the following meeting transcript into bullet points.
+    Provide a concise and coherent summary of the following meeting transcript.
+    Focus on the main discussion points, decisions, and next steps.
     Transcript: {transcript}
     """
-    inputs = tokenizer.encode(prompt, return_tensors="pt")
-    bullet_points = model.generate(inputs)
+    # inputs = tokenizer.encode(prompt, return_tensors="pt")
+    # bullet_points = model.generate(inputs)
 
-    prompt = f"""
-    Summarize the following meeting transcript into stt summary.
-    Transcript: {transcript}
-    """
-    stt_summary = model.generate(inputs)
+    # prompt = f"""
+    # Summarize the following meeting transcript into stt summary.
+    # Transcript: {transcript}
+    # """
+    # stt_summary = model.generate(inputs)
 
-    prompt = f"""
-    Summarize the following meeting transcript into meeting notes.
-    Transcript: {transcript}
-    """
-    meeting_notes = model.generate(inputs)
+    # prompt = f"""
+    # Summarize the following meeting transcript into meeting notes.
+    # Transcript: {transcript}
+    # """
+    # meeting_notes = model.generate(inputs)
+    inputs = tokenizer.encode(
+        prompt,
+        return_tensors="pt",
+        truncation=True,
+        max_length=tokenizer.model_max_length,
+    )
 
-    prompt = f"""
-    Summarize the following meeting transcript into realtime updates.
-    Transcript: {transcript}
-    """
-    realtime_updates = model.generate(inputs)
+
+    # prompt = f"""
+    # Summarize the following meeting transcript into realtime updates.
+    # Transcript: {transcript}
+    # """
+    # realtime_updates = model.generate(inputs)
+    summary_tokens = model.generate(inputs, max_length=256, early_stopping=True)
 
     return {
-        "bullet_points": tokenizer.decode(bullet_points[0], skip_special_tokens=True),
-        "stt_summary": tokenizer.decode(stt_summary[0], skip_special_tokens=True),
-        "meeting_notes": tokenizer.decode(meeting_notes[0], skip_special_tokens=True),
-        "realtime_updates": tokenizer.decode(realtime_updates[0], skip_special_tokens=True)
+        # "bullet_points": tokenizer.decode(bullet_points[0], skip_special_tokens=True),
+        # "stt_summary": tokenizer.decode(stt_summary[0], skip_special_tokens=True),
+        # "meeting_notes": tokenizer.decode(meeting_notes[0], skip_special_tokens=True),
+        # "realtime_updates": tokenizer.decode(realtime_updates[0], skip_special_tokens=True)
+        "summary": tokenizer.decode(summary_tokens[0], skip_special_tokens=True)
     }
 
 
@@ -185,30 +195,36 @@ def get_summary(request, meeting_id: int):
 
     result = {
         "data": {
-            "bullet_points": [
-                'Client\'s main reason for contract termination is delivery delay',
-                'Opposing counsel agreed to extend project deadline by 30 days',
-                'Both parties agreed to provide revised timeline next week',
-                'Need to prepare alternative options for breach of contract compensation clauses'
-            ],
-            "stt_summary": [
-                'Meeting start time: 14:00',
-                'Participants: 3 clients, 2 from our side',
-                'Main topic: Contract execution dispute resolution',
-                'Next meeting time: Next Friday 10:00'
-            ],
-            "meeting_notes": [
-                'Client concerns: Delivery quality and timeline',
-                'Our position: Willing to negotiate but need to reserve right to claim liability',
-                'Consensus reached: Phased delivery acceptance',
-                'Action item: Draft supplementary agreement'
-            ],
-            "realtime_updates": [
-                '14:05 - Client raised delivery delay issue',
-                '14:15 - Technical team explained delay reasons',
-                '14:25 - Both parties agreed to extend delivery deadline',
-                '14:35 - Determined responsibility for drafting supplementary agreement'
-            ]
+            # "bullet_points": [
+            #     'Client\'s main reason for contract termination is delivery delay',
+            #     'Opposing counsel agreed to extend project deadline by 30 days',
+            #     'Both parties agreed to provide revised timeline next week',
+            #     'Need to prepare alternative options for breach of contract compensation clauses'
+            # ],
+            # "stt_summary": [
+            #     'Meeting start time: 14:00',
+            #     'Participants: 3 clients, 2 from our side',
+            #     'Main topic: Contract execution dispute resolution',
+            #     'Next meeting time: Next Friday 10:00'
+            # ],
+            # "meeting_notes": [
+            #     'Client concerns: Delivery quality and timeline',
+            #     'Our position: Willing to negotiate but need to reserve right to claim liability',
+            #     'Consensus reached: Phased delivery acceptance',
+            #     'Action item: Draft supplementary agreement'
+            # ],
+            # "realtime_updates": [
+            #     '14:05 - Client raised delivery delay issue',
+            #     '14:15 - Technical team explained delay reasons',
+            #     '14:25 - Both parties agreed to extend delivery deadline',
+            #     '14:35 - Determined responsibility for drafting supplementary agreement'
+            # ]
+            "summary": (
+                "The parties reviewed the delivery delays, agreed to extend the deadline by thirty days, "
+                "and aligned on preparing a revised project timeline. The technical team committed to explain "
+                "the root causes in writing, while legal counsel will draft a supplementary agreement and "
+                "prepare alternative compensation options ahead of the next meeting."
+            )
         }
     }
 

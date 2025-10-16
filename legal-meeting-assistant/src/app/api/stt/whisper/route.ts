@@ -21,14 +21,14 @@ export async function POST(req: Request) {
     // Build upstream form-data for OpenAI
     const upstream = new FormData();
     upstream.append("model", "whisper-1");
-    // ✅ Append Blob directly with a filename; DO NOT set Content-Type manually
+    //  Append Blob directly with a filename; DO NOT set Content-Type manually
     upstream.append("file", file, "audio.webm");
 
     const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.OPENAI_API_KEY ?? ""}`,
-        // ❌ Don't set Content-Type here; fetch will set the multipart boundary
+        //  Don't set Content-Type here; fetch will set the multipart boundary
       },
       body: upstream,
     });
