@@ -20,7 +20,7 @@ const navigation = [
   { name: 'Meeting', href: '#', icon: FolderIcon,
      children: [
       { name: 'Transcripts',  href: '/meeting',  icon: MicrophoneIcon },
-      { name: 'Summary',   href: '#',   icon: FolderIcon },
+      // { name: 'Summary',   href: '#',   icon: FolderIcon },
     ],
   },
 ]
