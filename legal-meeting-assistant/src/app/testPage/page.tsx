@@ -55,17 +55,9 @@ export default async function TestPage() {
   const session = await auth();
   return (
     <MainLayout user={session?.user}>
-      <div className="bg-white py-24 sm:py-32 dark:bg-gray-900">
+      <div className="bg-white py-6 sm:py-8 dark:bg-gray-900">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mx-auto max-w-4xl sm:text-center">
-            {session?.user && (
-              <Link
-                href="/"
-                className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-8 py-4 text-base/7 font-semibold text-white shadow-lg hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:shadow-none transition-all"
-              >
-                Go back to Login Page
-              </Link>
-               )}
             {/* <h2 className="text-xl font-semibold text-indigo-600 dark:text-indigo-400">Introduction</h2> */}
             <p className="mt-2 text-5xl font-semibold tracking-tight text-pretty text-gray-900 sm:text-6xl sm:text-balance dark:text-white">
               Core features for you
@@ -106,6 +98,17 @@ export default async function TestPage() {
           </div>
         </div>
       </div>
+      <div className="mx-auto max-w-4xl sm:text-center">
+        {session?.user && (
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-8 py-4 text-base/7 font-semibold text-white shadow-lg hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:shadow-none transition-all"
+              >
+                Go back to Login Page
+              </Link>
+               )}
+      </div>
+      
     </MainLayout>
   );
 }

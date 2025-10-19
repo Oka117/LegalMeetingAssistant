@@ -70,7 +70,7 @@ export default async function Home() {
                 href="/testPage"
                 className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-8 py-4 text-xl font-semibold text-white shadow-lg hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:shadow-none transition-all"
               >
-                Visit the APP
+                Visit the Home Page
               </Link>
                )}
               <Link
