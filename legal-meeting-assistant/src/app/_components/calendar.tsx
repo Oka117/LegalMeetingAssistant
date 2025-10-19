@@ -23,7 +23,10 @@ import { Fragment, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { api, type RouterOutputs } from '~/trpc/react'
-
+const LOCALE = 'en-AU'
+const monthYearFmt = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' })
+const longDateFmt  = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+const timeFmt      = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' })
 function classNames(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ')
 }
@@ -75,22 +78,23 @@ const buildCalendarDays = (month: Date) => {
 
 const toDateKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
-const formatMonthLabel = (date: Date) =>
-  date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+const formatMonthLabel = (date: Date) => monthYearFmt.format(date)
+  // date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+  
 
-const formatLongDate = (date: Date) =>
-  date.toLocaleDateString(undefined, {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  })
+const formatLongDate = (date: Date) => longDateFmt.format(date)
+  // date.toLocaleDateString(undefined, {
+  //   weekday: 'long',
+  //   month: 'long',
+  //   day: 'numeric',
+  //   year: 'numeric',
+  // })
 
-const formatTime = (date: Date) =>
-  date.toLocaleTimeString(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+const formatTime = (date: Date) => timeFmt.format(date)
+  // date.toLocaleTimeString(undefined, {
+  //   hour: '2-digit',
+  //   minute: '2-digit',
+  // })
 
 const formatDatetimeLocal = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
@@ -258,8 +262,8 @@ export default function CalendarBox() {
 
   return (
     <div>
-      <h2 className="text-base font-semibold text-gray-900">Calendar</h2>
-      <p className="mt-1 text-sm text-gray-500">Select a date to view and manage meetings.</p>
+      <h2 className="text-4xl font-semibold text-gray-900">Calendar</h2>
+      <p className="mt-1 text-xl text-gray-500">Select a date to view and manage meetings.</p>
       <div className="lg:grid lg:grid-cols-12 lg:gap-x-16">
         <div className="mt-10 text-center lg:col-start-1 lg:col-end-5 lg:mt-9">
           <div className="flex items-center justify-between text-gray-900">
@@ -368,7 +372,7 @@ export default function CalendarBox() {
                 Unable to load meetings. Please try again.
               </li>
             ) : meetingsForSelectedDate.length === 0 ? (
-              <li className="py-6 text-center text-sm text-gray-500">No meetings scheduled for this date.</li>
+              <li className="py-6 text-center text-xl text-gray-500">No meetings scheduled for this date.</li>
             ) : (
               meetingsForSelectedDate.map((meeting) => {
                 const scheduledDate = getScheduledDate(meeting)
