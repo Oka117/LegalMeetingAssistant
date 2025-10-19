@@ -24,9 +24,10 @@ import { useRouter } from 'next/navigation'
 
 import { api, type RouterOutputs } from '~/trpc/react'
 const LOCALE = 'en-AU'
-const monthYearFmt = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' })
-const longDateFmt  = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
-const timeFmt      = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' })
+const TZ = 'Australia/Adelaide'
+const monthYearFmt = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric', timeZone: TZ, })
+const longDateFmt  = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ, })
+const timeFmt      = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: TZ, })
 function classNames(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ')
 }
@@ -275,7 +276,7 @@ export default function CalendarBox() {
               <span className="sr-only">Previous month</span>
               <ChevronLeftIcon aria-hidden="true" className="size-5" />
             </button>
-            <div className="text-sm font-semibold">{formatMonthLabel(currentMonth)}</div>
+            <div className="text-sm font-semibold" suppressHydrationWarning>{formatMonthLabel(currentMonth)}</div>
             <button
               type="button"
               onClick={() => setCurrentMonth((month) => addMonths(month, 1))}
@@ -358,7 +359,7 @@ export default function CalendarBox() {
         </div>
         <div className="mt-4 lg:col-start-5 lg:col-end-13 lg:mt-0">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">{formatLongDate(selectedDate)}</h3>
+            <h3 className="text-lg font-semibold text-gray-900" suppressHydrationWarning>{formatLongDate(selectedDate)}</h3>
             <span className="text-sm text-gray-500">
               {meetingsForSelectedDate.length} meeting{meetingsForSelectedDate.length === 1 ? '' : 's'}
             </span>
@@ -398,7 +399,7 @@ export default function CalendarBox() {
                       <dl className="flex flex-col gap-y-2 text-gray-500 xl:flex-row xl:items-center xl:gap-x-6">
                         <div className="flex items-center gap-x-2">
                           <CalendarIcon aria-hidden="true" className="size-5 text-gray-400" />
-                          <time dateTime={isoDate}>
+                          <time dateTime={isoDate} suppressHydrationWarning>
                             {formatTime(scheduledDate)}
                           </time>
                         </div>
