@@ -24,11 +24,11 @@ const navigation = [
     ],
   },
 ]
-const teams = [
-  { id: 1, name: 'Lawyers', href: '#', initial: 'L', current: false },
-  { id: 2, name: 'Clients', href: '#', initial: 'C', current: false },
-  { id: 3, name: 'IT Team', href: '#', initial: 'I', current: false },
-]
+// const teams = [
+//   { id: 1, name: 'Lawyers', href: '#', initial: 'L', current: false },
+//   { id: 2, name: 'Clients', href: '#', initial: 'C', current: false },
+//   { id: 3, name: 'IT Team', href: '#', initial: 'I', current: false },
+// ]
 
 type matchMode = 'exact' | 'prefix';
 
@@ -182,7 +182,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                         })}
                       </ul>
                     </li>
-                    <li>
+                    {/* <li>
                       <div className={styles.navSectionTitle}>Teams</div>
                       <ul role="list" className={styles.navList}>
                         {teams.map((team) => (
@@ -203,7 +203,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                           </li>
                         ))}
                       </ul>
-                    </li>
+                    </li> */}
                   </ul>
                 </nav>
               </div>
@@ -309,7 +309,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                     ))} old bar icon*/}
                   </ul>
                 </li>
-                <li>
+                {/* <li>
                   <div className={styles.navSectionTitle}>Teams</div>
                   <ul role="list" className="-mx-2 mt-2 space-y-1">
                     {teams.map((team) => (
@@ -329,7 +329,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                       </li>
                     ))}
                   </ul>
-                </li>
+                </li> */}
                 <li className="-mx-6 mt-auto">
                   <a
                     href="#"
