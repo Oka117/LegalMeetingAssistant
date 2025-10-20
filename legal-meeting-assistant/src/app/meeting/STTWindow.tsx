@@ -70,25 +70,43 @@ export default async function STTWindow({ meetingId }: STTWindowProps) {
           {meeting.canceled ? " · This meeting is canceled." : ""}
         </p>
       )}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-4">
+      <div className="grid gap-6">
+        <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-lg bg-white p-4 shadow-sm">
             {/* live STT */}
+            <MeetingLiveSTT meetingId={meeting.id} />
+          </div>
+
+          <div className="rounded-lg bg-white p-4 shadow-sm">
+            {/* record history（DB saving transcript / consent） */}
+            <TranscriptPanel2 meetingId={meeting.id} />
+            {/* Panel 2
+    <section className="rounded-lg bg-white p-4 shadow-sm">
+            <TranscriptPanel2 meetingId={meeting.id} />
+          </section> */}
+          </div>
+        </div>
+        <div className="rounded-lg bg-white p-4 shadow-sm">
+          <SummaryBoard meetingId={meeting.id} />
+        </div>
+      </div>
+      {/* <div className="grid gap-6 lg:grid-cols-2">
+        <div className="flex flex-col gap-4">
+          <div className="rounded-lg bg-white p-4 shadow-sm">
+            
             <MeetingLiveSTT meetingId={meeting.id}></MeetingLiveSTT>
           </div>
-          {/* record history（DB saving transcript / consent） */}
+          
           <section className="rounded-lg bg-white p-4 shadow-sm">
             <TranscriptPanel meetingId={meeting.id} />
           </section>
         </div>
         <div className="flex flex-col gap-4">
           <SummaryBoard meetingId={meeting.id} />
-
-    <section className="rounded-lg bg-white p-4 shadow-sm">
-            <TranscriptPanel2 meetingId={meeting.id} />
-          </section>
-        </div>
-      </div>
+      
+        </div> 
+      </div> */}
+      
       <div className="mt-6 flex flex-col gap-6">
         <NoteBoard meetingId={meeting.id} />
         <SuggestionBoard meetingId={meeting.id} />

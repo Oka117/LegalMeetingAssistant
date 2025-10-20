@@ -16,7 +16,8 @@ type MeetingPageProps = {
 
 export default async function STT({ searchParams }: MeetingPageProps) {
   const session = await auth();
-  const meetingIdParam = searchParams?.meetingId;
+  const resolvedParams = await searchParams;
+  const meetingIdParam = resolvedParams?.meetingId;
   const meetingId = Array.isArray(meetingIdParam) ? meetingIdParam[0] : meetingIdParam;
   return (
     <MainLayout user={session?.user}>

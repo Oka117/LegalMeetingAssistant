@@ -10,16 +10,38 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
     const [legalSuggetions, setLegalSuggetions] = useState([]);
     const [nonLegalSuggetions, setNonLegalSuggetions] = useState([]);
     const [transcript, setTranscript] = useState('');
+    const [hasInitialized, setHasInitialized] = useState(false);
 
     const { data, refetch } = api.transcript.list.useQuery(
       {meetingId: meetingId}, { enabled: !!meetingId, refetchOnWindowFocus: false }
     );
 
+     useEffect(() => {
+      setHasInitialized(false);
+    }, [meetingId]);
+
+    useEffect(() => {
+      if (!data?.transcripts) {
+        return;
+      }
+
+      const transcriptText = data.transcripts
+        .map(line => `(${line.speaker} said at ${line.timestampSec}s): ${line.text}`)
+        .join("\n");
+
+      setTranscript(transcriptText);
+
+      if (!hasInitialized && transcriptText.trim()) {
+        setHasInitialized(true);
+        void sendData(transcriptText);
+      }
+    }, [data, hasInitialized]);
 
   // Send data to fetch suggestions
   const sendData = async (data: string) => {
     if (!data) {
         alert('Transcript is required to fetch suggestions');
+        return;
     }
 
       try {
@@ -66,9 +88,18 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
   const fetchMeetingWords = async () => {
     const meetingWords = await refetch();
     console.log('Fetched meeting words:', meetingWords);
-    setTranscript(data?.transcripts?.map(line => (
-        "(" + line.speaker + " said at " + line.timestampSec +  "s): " + line.text
-      )).join("\n") || "");
+    
+    const transcripts = meetingWords.data?.transcripts ?? data?.transcripts;
+    if (!transcripts) {
+      return;
+    }
+    const transcriptText = transcripts
+      .map(line => `(${line.speaker} said at ${line.timestampSec}s): ${line.text}`)
+      .join("\n");
+    setTranscript(transcriptText);
+    if (transcriptText.trim()) {
+      void sendData(transcriptText);
+    }
   }
 
   return (
@@ -83,15 +114,15 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
                 disabled={loading}
             className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer"
                 onClick={sendTranscript}>Start Analysis</button>
-            <button 
+            {/* <button 
                 disabled={loading}
                 className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer" onClick={sendSample}>Start Analysis Example Data</button>
             <button 
                 // disabled={transcript === ""}
-                className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer" onClick={viewData}>View Transcript</button>
+                className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer" onClick={viewData}>View Transcript</button> */}
         </div>
         <h2 className="text-xl font-bold">Problems</h2>
-        <small>The problems encountered by the customer.</small>
+        <small>The problems encountered by the client.</small>
 
         {loading ? (
             <div className="bg-white p-4 rounded-lg shadow-sm">
@@ -114,7 +145,7 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
         )}
 
       <h2 className="text-xl font-bold">Legal recommendations</h2>
-      <small>The suggestions made by the assistant.</small>
+      <small>The Legal suggestions made by the assistant.</small>
       {loading ? (
             <div className="bg-white p-4 rounded-lg shadow-sm">
                 <p className="text-gray-700">Loading...</p>
@@ -136,7 +167,7 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
       )}
 
       <h2 className="text-xl font-bold">Non-legal recommendations</h2>
-      <small>The suggestions made by the assistant.</small>
+      <small>The non-legal suggestions made by the assistant.</small>
 
       {loading ? (
             <div className="bg-white p-4 rounded-lg shadow-sm">

@@ -5,48 +5,50 @@ import Link from "next/link";
 
 const tiers = [
   {
-    name: "Starter",
-    id: "tier-starter",
+    name: "Live Speech to Text",
+    id: "1",
     href: "#",
     price: { monthly: "$9", annually: "$7" },
-    description: "Core tools to explore the platform and start building.",
-    features: ["3 products", "Up to 500 subscribers", "Basic analytics", "72-hour support response time"],
+    description: "Convert spoken conversations into accurate, real-time transcripts during your legal meetings.",
+    features: ["Automatic transcription of conversations",
+      "Real-time text display during sessions",
+      // "Multi-speaker recognition with timestamps",
+      "Export transcripts as text files",
+      "Noise reduction for clearer audio capture",],
   },
   {
-    name: "Basic",
-    id: "tier-basic",
+    name: "Meeting Scheduler",
+    id: "2",
     href: "#",
-    price: { monthly: "$19", annually: "$15" },
-    description: "Everything necessary to get started.",
-    features: ["5 products", "Up to 1,000 subscribers", "Basic analytics", "48-hour support response time"],
+    // price: { monthly: "$19", annually: "$15" },
+    description: "Easily plan, organize, and manage meetings.",
+    features: [ "Create, edit, and cancel meetings directly in the dashboard",
+      "Easily track meeting history"],
   },
   {
-    name: "Essential",
-    id: "tier-essential",
+    name: "Summarised Note",
+    id: "3",
     href: "#",
-    price: { monthly: "$49", annually: "$39" },
-    description: "Everything in Basic, plus essential tools for growing your business.",
+    // price: { monthly: "$49", annually: "$39" },
+    description: "Generate concise and structured summaries from meeting transcripts with AI assistance.",
     features: [
-      "25 products",
-      "Up to 10,000 subscribers",
-      "Advanced analytics",
-      "24-hour support response time",
-      "Marketing automations",
+      "Automatic summarization of long discussions",
+      "Key decisions and action items extraction",
+      "AI-driven context understanding for accuracy",
+      "Downloadable meeting notes as text files",
     ],
   },
   {
-    name: "Growth",
-    id: "tier-growth",
+    name: "Real time AI feedback",
+    id: "4",
     href: "#",
-    price: { monthly: "$99", annually: "$79" },
-    description: "Everything in Essential, plus collaboration tools and deeper insights.",
+    // price: { monthly: "$99", annually: "$79" },
+    description: "Receive instant AI-powered legal and non-legal feedback during meetings.",
     features: [
-      "Unlimited products",
-      "Unlimited subscribers",
-      "Advanced analytics",
-      "1-hour, dedicated support response time",
-      "Marketing automations",
-      "Custom reporting tools",
+      "AI identifies majoy problems as clients speak",
+      "Real-time legal/non-legal suggestions for client communication improvement",
+      "Integration with DeepSeek Chat feedback models",
+      "Secure, confidential data processing within your session",
     ],
   },
 ];
@@ -60,25 +62,25 @@ export default async function TestPage() {
           <div className="mx-auto max-w-4xl sm:text-center">
             {/* <h2 className="text-xl font-semibold text-indigo-600 dark:text-indigo-400">Introduction</h2> */}
             <p className="mt-2 text-5xl font-semibold tracking-tight text-pretty text-gray-900 sm:text-6xl sm:text-balance dark:text-white">
-              Core features for you
+              Need Help On Your Legal Meeting?
             </p>
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-lg font-medium text-pretty text-gray-600 sm:text-center sm:text-xl/8 dark:text-gray-400">
-            There are four core features in Our Web app
+            We support 4 strong funcional support for you
           </p>
           <div className="mt-20 flow-root">
             <div className="isolate -mt-16 grid max-w-sm grid-cols-1 gap-y-16 divide-y divide-gray-600 sm:mx-auto lg:-mx-8 lg:mt-0 lg:max-w-none lg:grid-cols-4 lg:divide-x lg:divide-y-0 xl:-mx-4 dark:divide-white/10">
               {tiers.map((tier) => (
                 <div key={tier.id} className="pt-16 lg:px-8 lg:pt-0 xl:px-14">
-                  <h3 id={tier.id} className="text-base/7 font-semibold text-gray-900 dark:text-white">
+                  <h3 id={tier.id} className="text-2xl font-semibold text-gray-900 dark:text-white">
                     {tier.name}
                   </h3>
-                  <p className="mt-6 flex items-baseline gap-x-1">
+                  {/* <p className="mt-6 flex items-baseline gap-x-1">
                     <span className="text-5xl font-semibold tracking-tight text-gray-900 dark:text-white">
                       {tier.price.monthly}
                     </span>
                     <span className="text-sm/6 font-semibold text-gray-600 dark:text-gray-400">/month</span>
-                  </p>
+                  </p> */}
                   
                   <p className="mt-10 text-sm/6 font-semibold text-gray-900 dark:text-white">{tier.description}</p>
                   <ul role="list" className="mt-6 space-y-3 text-sm/6 text-gray-600 dark:text-gray-300">

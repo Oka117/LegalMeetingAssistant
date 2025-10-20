@@ -253,8 +253,8 @@ export default function MeetingLiveSTT({
             }}
             className="rounded-lg shadow-md py-2 pl-4 pr-8 text-sm cursor-pointer hover:bg-gray-50 appearance-none focus:outline-none focus:ring-2 focus:ring-gray-300"
           >
-            <option>Client</option>
-            <option>Lawyer</option>
+            <option>Speaker</option>
+            {/* <option>Lawyer</option> */}
           </select>
           <ChevronDownIcon 
             className="w-4 h-4 inline-block absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500"

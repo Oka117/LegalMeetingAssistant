@@ -61,7 +61,7 @@ export default async function Home() {
             )}
             {session?.user && (
               <p className="mt-8 text-2xl text-gray-600 dark:text-gray-300">
-                Logged in as <span className="font-semibold text-gray-900 dark:text-white">{session.user.name}</span>
+                Hello, <span className="font-semibold text-gray-900 dark:text-white">{session.user.name}</span> !
               </p>
             )}
             <div className="mt-14 flex flex-col gap-6 sm:flex-row">
