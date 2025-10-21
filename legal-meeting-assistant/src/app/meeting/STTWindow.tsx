@@ -79,7 +79,7 @@ export default async function STTWindow({ meetingId }: STTWindowProps) {
 
           <div className="rounded-lg bg-white p-4 shadow-sm">
             {/* record history（DB saving transcript / consent） */}
-            <TranscriptPanel2 meetingId={meeting.id} />
+            <TranscriptPanel meetingId={meeting.id} />
             {/* Panel 2
     <section className="rounded-lg bg-white p-4 shadow-sm">
             <TranscriptPanel2 meetingId={meeting.id} />

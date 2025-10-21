@@ -4,6 +4,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   EllipsisHorizontalIcon,
+  LinkIcon,
   MapPinIcon,
 } from '@heroicons/react/20/solid'
 
@@ -33,12 +34,27 @@ function classNames(...classes: Array<string | false | null | undefined>) {
 }
 
 type Meeting = RouterOutputs['meeting']['list'][number]
+type MeetingMode = Meeting['mode']
 
 type FormState = {
   title: string
   scheduledFor: string
+  mode: MeetingMode
   location: string
+  link: string
   description: string
+}
+
+const MEETING_MODE_OPTIONS: Array<{ value: MeetingMode; label: string }> = [
+  { value: 'IN_PERSON', label: 'In-person' },
+  { value: 'ONLINE', label: 'Online' },
+  { value: 'HYBRID', label: 'Hybrid' },
+]
+
+const MODE_LABELS: Record<MeetingMode, string> = {
+  IN_PERSON: 'In-person',
+  ONLINE: 'Online',
+  HYBRID: 'Hybrid',
 }
 
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -110,7 +126,9 @@ const defaultFormState = (date: Date): FormState => {
   return {
     title: '',
     scheduledFor: formatDatetimeLocal(scheduled),
+    mode: 'IN_PERSON',
     location: '',
+    link: '',
     description: '',
   }
 }
@@ -189,7 +207,9 @@ export default function CalendarBox() {
     setFormState({
       title: meeting.title ?? '',
       scheduledFor: formatDatetimeLocal(scheduled),
+      mode: meeting.mode,
       location: meeting.location ?? '',
+      link: meeting.link ?? '',
       description: meeting.description ?? '',
     })
     setFormError(null)
@@ -219,14 +239,39 @@ export default function CalendarBox() {
       setFormError('Please choose a valid date and time.')
       return
     }
-
+    
+    const mode = formState.mode
     const location = formState.location.trim()
+    const link = formState.link.trim()
     const description = formState.description.trim()
+
+    if (mode === 'IN_PERSON' && !location) {
+      setFormError('Please provide a location for in-person meetings.')
+      return
+    }
+
+    if (mode === 'ONLINE' && !link) {
+      setFormError('Please provide an online meeting link.')
+      return
+    }
+
+    if (mode === 'HYBRID') {
+      if (!location && !link) {
+        setFormError('Please provide a location for hybrid meetings.')
+        return
+      }
+      if (!link) {
+        setFormError('Please provide an online meeting link for hybrid meetings.')
+        return
+      }
+    }
 
     const payload = {
       title,
       scheduledFor: scheduledDate.toISOString(),
-      location: location ? location : null,
+      mode,
+      location: mode === 'ONLINE' ? null : location ? location : null,
+      link: mode === 'IN_PERSON' ? null : link ? link : null,
       description: description ? description : null,
     }
 
@@ -261,6 +306,18 @@ export default function CalendarBox() {
     router.push(`/meeting?meetingId=${meetingId}`)
   }
 
+  const showLocationField = formState.mode !== 'ONLINE'
+  const showLinkField = formState.mode !== 'IN_PERSON'
+  // mode placeholder
+  const getLocationPlaceholder = (mode: MeetingMode) =>
+  mode === 'IN_PERSON'
+    ? 'Must have a location for in-person meeting'
+    : 'Must have a location and an online link for Hybird meeting'
+
+const getLinkPlaceholder = (mode: MeetingMode) =>
+  mode === 'ONLINE'
+    ? 'Must have an onlijne link for online meeting'
+    : 'Must have a location and an online link for Hybird meeting'
   return (
     <div>
       <h2 className="text-4xl font-semibold text-gray-900">Calendar</h2>
@@ -393,9 +450,14 @@ export default function CalendarBox() {
                       }}
                       className="flex w-full cursor-pointer flex-col gap-y-2 rounded-lg px-1 py-1 pr-10 text-left transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                     >
-                      <h4 className="text-base font-semibold text-gray-900">
-                        {meeting.title ?? 'Untitled meeting'}
-                      </h4>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-base font-semibold text-gray-900">
+                          {meeting.title ?? 'Untitled meeting'}
+                        </h4>
+                        <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                          {MODE_LABELS[meeting.mode]}
+                        </span>
+                      </div>
                       <dl className="flex flex-col gap-y-2 text-gray-500 xl:flex-row xl:items-center xl:gap-x-6">
                         <div className="flex items-center gap-x-2">
                           <CalendarIcon aria-hidden="true" className="size-5 text-gray-400" />
@@ -407,6 +469,20 @@ export default function CalendarBox() {
                           <div className="flex items-center gap-x-2">
                             <MapPinIcon aria-hidden="true" className="size-5 text-gray-400" />
                             <span>{meeting.location}</span>
+                          </div>
+                        )}
+                        {meeting.link && (
+                          <div className="flex items-center gap-x-2">
+                            <LinkIcon aria-hidden="true" className="size-5 text-gray-400" />
+                            <a
+                              href={meeting.link}
+                              onClick={(event) => event.stopPropagation()}
+                              className="text-indigo-600 hover:text-indigo-500 hover:underline"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Join online
+                            </a>
                           </div>
                         )}
                         <span className="text-xs uppercase tracking-wide text-gray-400">ID: {meeting.id}</span>
@@ -536,20 +612,70 @@ export default function CalendarBox() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="meeting-location" className="block text-sm font-medium text-gray-700">
-                      Location
+                    <label htmlFor="meeting-mode" className="block text-sm font-medium text-gray-700">
+                      Meeting Type
                     </label>
-                    <input
-                      id="meeting-location"
-                      name="location"
-                      value={formState.location}
-                      onChange={(event) =>
-                        setFormState((prev) => ({ ...prev, location: event.target.value }))
-                      }
+                    <select
+                      id="meeting-mode"
+                      name="mode"
+                      value={formState.mode}
+                      onChange={(event) => {
+                        const value = event.target.value as MeetingMode
+                        setFormState((prev) => ({
+                          ...prev,
+                          mode: value,
+                          location: value === 'ONLINE' ? '' : prev.location,
+                          link: value === 'IN_PERSON' ? '' : prev.link,
+                        }))
+                      }}       
                       className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      placeholder="Optional"
-                    />
+                      required
+                    >
+                      {MEETING_MODE_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
                   </div>
+                  {showLocationField && (
+                    <div>
+                      <label htmlFor="meeting-location" className="block text-sm font-medium text-gray-700">
+                        Location
+                      </label>
+                      <input
+                        id="meeting-location"
+                        name="location"
+                        value={formState.location}
+                        onChange={(event) =>
+                          setFormState((prev) => ({ ...prev, location: event.target.value }))
+                        }
+                        required={formState.mode !== 'ONLINE'}
+                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder={getLocationPlaceholder(formState.mode)}
+                        // placeholder={formState.mode === 'HYBRID' ? 'Required' : 'Must have a location for in-person meetings'}
+                      />
+                    </div>
+                  )}
+                  {showLinkField && (
+                    <div>
+                      <label htmlFor="meeting-link" className="block text-sm font-medium text-gray-700">
+                        Online meeting link
+                      </label>
+                      <input
+                        id="meeting-link"
+                        name="link"
+                        value={formState.link}
+                        onChange={(event) =>
+                          setFormState((prev) => ({ ...prev, link: event.target.value }))
+                        }
+                        required={formState.mode !== 'IN_PERSON'}
+                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder={getLinkPlaceholder(formState.mode)}
+                        // placeholder={formState.mode === 'HYBRID' ? 'Required' : 'Must have a link for online meetings'}
+                      />
+                    </div>
+                  )}
                   <div>
                     <label htmlFor="meeting-description" className="block text-sm font-medium text-gray-700">
                       Notes
@@ -563,7 +689,7 @@ export default function CalendarBox() {
                       }
                       rows={3}
                       className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      placeholder="Optional context for this meeting"
+                      placeholder="e.g. Meeting topic, related sources, attendence"
                     />
                   </div>
                   <div className="flex justify-end gap-3 pt-2">

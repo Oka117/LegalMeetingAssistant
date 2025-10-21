@@ -7,7 +7,12 @@ import { createTRPCRouter, protectedProcedure } from "../trpc";
 const baseMeetingInput = z.object({
   title: z.string().trim().min(1, "Title is required"),
   scheduledFor: z.string().datetime({ message: "Invalid meeting date" }),
+  mode: z.enum(["IN_PERSON", "ONLINE", "HYBRID"], {
+    required_error: "Meeting mode is required",
+    invalid_type_error: "Meeting mode is required",
+  }),
   location: z.string().trim().min(1).optional().nullable(),
+  link: z.string().trim().min(1).optional().nullable(),
   description: z.string().trim().min(1).optional().nullable(),
 });
 type ProtectedContext = {
@@ -50,7 +55,9 @@ export const meetingRouter = createTRPCRouter({
       data: {
         title: input.title,
         scheduledFor: new Date(input.scheduledFor),
+        mode: input.mode,
         location: input.location ?? null,
+        link: input.link ?? null,
         description: input.description ?? null,
         ownerId: ctx.session.user.id,
       },
@@ -67,7 +74,9 @@ export const meetingRouter = createTRPCRouter({
         data: {
           title: input.title,
           scheduledFor: new Date(input.scheduledFor),
+          mode: input.mode,
           location: input.location ?? null,
+          link: input.link ?? null,
           description: input.description ?? null,
         },
       });

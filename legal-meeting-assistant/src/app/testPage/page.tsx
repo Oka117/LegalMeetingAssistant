@@ -8,7 +8,7 @@ const tiers = [
     name: "Live Speech to Text",
     id: "1",
     href: "#",
-    price: { monthly: "$9", annually: "$7" },
+    // price: { monthly: "$9", annually: "$7" },
     description: "Convert spoken conversations into accurate, real-time transcripts during your legal meetings.",
     features: ["Automatic transcription of conversations",
       "Real-time text display during sessions",
@@ -66,7 +66,7 @@ export default async function TestPage() {
             </p>
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-lg font-medium text-pretty text-gray-600 sm:text-center sm:text-xl/8 dark:text-gray-400">
-            We support 4 strong funcional support for you
+            We support 4 strong funcional features for you
           </p>
           <div className="mt-20 flow-root">
             <div className="isolate -mt-16 grid max-w-sm grid-cols-1 gap-y-16 divide-y divide-gray-600 sm:mx-auto lg:-mx-8 lg:mt-0 lg:max-w-none lg:grid-cols-4 lg:divide-x lg:divide-y-0 xl:-mx-4 dark:divide-white/10">

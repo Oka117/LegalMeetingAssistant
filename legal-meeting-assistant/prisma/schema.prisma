@@ -79,6 +79,8 @@ model Meeting {
   title        String
   description  String?
   location     String?
+  mode         MeetingMode      @default(IN_PERSON)
+  link         String?
   scheduledFor DateTime         @default(now())
   canceled     Boolean          @default(false)
   updatedAt    DateTime         @updatedAt
@@ -87,6 +89,12 @@ model Meeting {
   consents     Consent[]
   owner        User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   ownerId      String
+}
+
+enum MeetingMode {
+  IN_PERSON
+  ONLINE
+  HYBRID
 }
 
 model TranscriptLine {
