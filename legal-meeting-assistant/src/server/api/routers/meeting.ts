@@ -39,7 +39,10 @@ export const meetingRouter = createTRPCRouter({
       const includeCanceled = input?.includeCanceled ?? false;
 
       return ctx.db.meeting.findMany({
-        where: includeCanceled ? undefined : { canceled: false },
+        where: {
+          ownerId: ctx.session.user.id,
+          ...(includeCanceled ? {} : { canceled: false }),
+        },
         orderBy: { scheduledFor: "asc" },
       });
     }),
