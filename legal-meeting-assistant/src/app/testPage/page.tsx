@@ -2,6 +2,7 @@ import MainLayout from "../_components/mainLayout";
 import { CheckCircleIcon } from "@heroicons/react/20/solid";
 import { auth } from "~/server/auth";
 import Link from "next/link";
+import { SignOutRedirectButton } from "../_components/signOutRedirectButton";
 
 const tiers = [
   {
@@ -101,14 +102,7 @@ export default async function TestPage() {
         </div>
       </div>
       <div className="mx-auto max-w-4xl sm:text-center">
-        {session?.user && (
-              <Link
-                href="/"
-                className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-8 py-4 text-base/7 font-semibold text-white shadow-lg hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:shadow-none transition-all"
-              >
-                Go back to Login Page
-              </Link>
-               )}
+        {session?.user && <SignOutRedirectButton name={session.user.name ?? undefined} />}
       </div>
       
     </MainLayout>

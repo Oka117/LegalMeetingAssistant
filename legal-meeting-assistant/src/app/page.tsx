@@ -2,12 +2,18 @@ import Link from "next/link";
 
 import { auth } from "~/server/auth";
 import { api, HydrateClient } from "~/trpc/server";
+import RedirectOverlay from "../app/_components/redirectOverlay";
 
 export default async function Home() {
   const session = await auth();
 
   if (session?.user) {
     void api.post.getLatest.prefetch();
+    return (
+      <HydrateClient>
+        <RedirectOverlay name={session.user.name ?? undefined} />
+      </HydrateClient>
+    );
   }
 
   return (
