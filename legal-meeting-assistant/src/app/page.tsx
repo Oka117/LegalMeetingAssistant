@@ -3,8 +3,11 @@ import Link from "next/link";
 import { auth } from "~/server/auth";
 import { api, HydrateClient } from "~/trpc/server";
 import RedirectOverlay from "../app/_components/redirectOverlay";
-
+import { unstable_noStore as noStore } from "next/cache";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export default async function Home() {
+  noStore();
   const session = await auth();
 
   if (session?.user) {
@@ -19,10 +22,11 @@ export default async function Home() {
   return (
     <HydrateClient>
       <div className="relative min-h-screen bg-white dark:bg-gray-900">
-        <div className="relative h-80 overflow-hidden bg-indigo-600 md:absolute md:left-0 md:h-full md:w-1/3 lg:w-1/2">
+        <div className="relative h-80 overflow-hidden md:absolute md:left-0 md:h-full md:w-1/3 lg:w-1/2"
+        style={{ backgroundColor: "#0153A0" }}>
           <img
             alt="Team collaborating around a table"
-            src="https://images.unsplash.com/photo-1525130413817-d45c1d127c42?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=1920&q=60&blend=6366F1&sat=-100&blend-mode=multiply"
+            src="https://images.unsplash.com/photo-1525130413817-d45c1d127c42?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=1920&q=60&blend=0153A0&sat=-100&blend-mode=multiply"
             className="size-full object-cover"
           />
           <svg
@@ -44,15 +48,15 @@ export default async function Home() {
                 y2="321.024"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stopColor="#776FFF" />
-                <stop offset={1} stopColor="#FF4694" />
+                <stop stopColor="#0153A0" />
+                <stop offset={1} stopColor="#7fb3e0" />
               </linearGradient>
             </defs>
           </svg>
         </div>
         <div className="relative mx-auto flex min-h-screen w-full items-center justify-center px-6 py-24 sm:py-32 md:pl-[33%] lg:px-8 lg:py-40">
           <div className="md:ml-auto md:w-2/3 lg:w-1/2 lg:pl-24 xl:pl-32">
-            <h2 className="text-2xl font-semibold text-indigo-600 dark:text-indigo-400">UniSA ICT Capstone Project</h2>
+            <h2 className="text-2xl font-semibold" style={{ color: "#0153A0" }}>UniSA ICT Capstone Project</h2>
             <p className="mt-10 text-7xl font-semibold tracking-tight text-gray-900 sm:text-6xl dark:text-white">
               Welcome to LegalMeetingAssistant
             </p>
@@ -61,7 +65,7 @@ export default async function Home() {
               collaboration tools designed for modern legal teams.
             </p>
             {!session?.user &&(
-              <p className="mt-10 text-2xl text-indigo-900 dark:text-gray-300">
+              <p className="mt-10 text-2xl dark:text-gray-300" style={{ color: "#0153A0" }}>
               You must be logged in to use the app
             </p>
             )}
@@ -73,16 +77,18 @@ export default async function Home() {
             <div className="mt-14 flex flex-col gap-6 sm:flex-row">
               {session?.user && (
               <Link
-                href="/testPage"
-                className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-8 py-4 text-xl font-semibold text-white shadow-lg hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:shadow-none transition-all"
-              >
+                href="/homePage"
+                className="inline-flex items-center justify-center rounded-xl px-8 py-4 text-xl font-semibold text-white shadow-lg transition-all focus-visible:outline-2 focus-visible:outline-offset-2 dark:shadow-none"
+                style={{ backgroundColor: "#0153A0" }}
+                >
                 Visit the Home Page
               </Link>
-               )}
+              )}
               <Link
                 href={session ? "/api/auth/signout" : "/api/auth/signin"}
-                className="inline-flex items-center justify-center rounded-xl border border-indigo-300 bg-white px-8 py-4 text-xl font-semibold text-indigo-600 shadow-md hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-gray-800 dark:text-white dark:border-indigo-500 dark:hover:bg-gray-700 transition-all"
-              >
+                className="inline-flex items-center justify-center rounded-xl px-8 py-4 text-xl font-semibold text-white shadow-lg transition-all focus-visible:outline-2 focus-visible:outline-offset-2 dark:shadow-none"
+                style={{ backgroundColor: "#0153A0" }}
+                >
                 {session ? "Sign out" : "Sign in"}
               </Link>
             </div>

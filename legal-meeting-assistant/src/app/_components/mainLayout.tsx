@@ -15,7 +15,7 @@ import {
 } from '@heroicons/react/24/outline'
 import styles from './mainLayout.module.css'
 const navigation = [
-  { name: 'Home', href: '/testPage', icon: HomeIcon},
+  { name: 'Home', href: '/homePage', icon: HomeIcon},
   { name: 'Calendar', href: '/calendar', icon: CalendarIcon},
   { name: 'Meeting', href: '#', icon: FolderIcon,
      children: [
@@ -102,12 +102,12 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                 <div className="relative flex h-16 shrink-0 items-center">
                   <img
                     alt="Company"
-                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Logo-unisa-portrait-blue.svg/330px-Logo-unisa-portrait-blue.svg.png?20220227073623"
+                    src="/unisaLogo.png"
                     className={styles.logoLight}
                   />
                   <img
                     alt="Company"
-                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Logo-unisa-portrait-blue.svg/330px-Logo-unisa-portrait-blue.svg.png?20220227073623"
+                    src="/unisaLogo.png"
                     className={styles.logoDark}
                   />
                 </div>
@@ -218,12 +218,12 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
             <div className="flex h-16 shrink-0 items-center">
               <img
                 alt="Unisa"
-                src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Logo-unisa-portrait-blue.svg/330px-Logo-unisa-portrait-blue.svg.png?20220227073623"
+                src="/unisaLogo.png"
                 className={styles.logoDark}
               />
               <img
                 alt="Unisa"
-                src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Logo-unisa-portrait-blue.svg/330px-Logo-unisa-portrait-blue.svg.png?20220227073623"
+                src="/unisaLogo.png"
                 className={styles.logoLight}
               />
             </div>    

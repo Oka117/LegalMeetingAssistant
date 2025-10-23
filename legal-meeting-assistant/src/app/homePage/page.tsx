@@ -54,7 +54,7 @@ const tiers = [
   },
 ];
 
-export default async function TestPage() {
+export default async function HomePage() {
   const session = await auth();
   return (
     <MainLayout user={session?.user}>
