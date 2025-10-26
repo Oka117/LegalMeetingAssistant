@@ -11,6 +11,7 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
     const [nonLegalSuggetions, setNonLegalSuggetions] = useState([]);
     const [transcript, setTranscript] = useState('');
     const [hasInitialized, setHasInitialized] = useState(false);
+    const [autoAnalysisEnabled, setAutoAnalysisEnabled] = useState(false);
 
     const { data, refetch } = api.transcript.list.useQuery(
       {meetingId: meetingId}, { enabled: !!meetingId, refetchOnWindowFocus: false }
@@ -18,6 +19,31 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
 
      useEffect(() => {
       setHasInitialized(false);
+      setAutoAnalysisEnabled(false);
+    }, [meetingId]);
+
+    useEffect(() => {
+      if (typeof window === 'undefined') return;
+
+      const handleStop = (event: Event) => {
+        const detail = (event as CustomEvent<{ meetingId?: string }>).detail;
+        if (detail?.meetingId !== meetingId) return;
+        setAutoAnalysisEnabled(true);
+      };
+
+      const handleStart = (event: Event) => {
+        const detail = (event as CustomEvent<{ meetingId?: string }>).detail;
+        if (detail?.meetingId !== meetingId) return;
+        setAutoAnalysisEnabled(false);
+      };
+
+      window.addEventListener('meeting-stt-stopped', handleStop as EventListener);
+      window.addEventListener('meeting-stt-started', handleStart as EventListener);
+
+      return () => {
+        window.removeEventListener('meeting-stt-stopped', handleStop as EventListener);
+        window.removeEventListener('meeting-stt-started', handleStart as EventListener);
+      };
     }, [meetingId]);
 
     useEffect(() => {
@@ -31,16 +57,35 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
 
       setTranscript(transcriptText);
 
-      if (!hasInitialized && transcriptText.trim()) {
+      if (!hasInitialized && transcriptText.trim() && autoAnalysisEnabled)  {
         setHasInitialized(true);
         void sendData(transcriptText);
       }
-    }, [data, hasInitialized]);
+    }, [data, hasInitialized, autoAnalysisEnabled]);
+
+    useEffect(() => {
+      if (!autoAnalysisEnabled) {
+        setHasInitialized(false);
+        return;
+      }
+
+      void fetchMeetingWords(true);
+
+      const interval = window.setInterval(() => {
+        void fetchMeetingWords(true);
+      }, 120000);
+
+      return () => {
+        window.clearInterval(interval);
+      };
+    }, [autoAnalysisEnabled]);
 
   // Send data to fetch suggestions
-  const sendData = async (data: string) => {
-    if (!data) {
-        alert('Transcript is required to fetch suggestions');
+  const sendData = async (data: string, autoTriggered = false) => {
+    if (!data.trim()) {
+        if (!autoTriggered) {
+          console.warn('Transcript is required to fetch suggestions');
+        }
         return;
     }
 
@@ -85,7 +130,8 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
     alert(transcript);
   }
 
-  const fetchMeetingWords = async () => {
+  const fetchMeetingWords = async (autoTriggered = false) => {
+    if (loading) return;
     const meetingWords = await refetch();
     console.log('Fetched meeting words:', meetingWords);
     
@@ -98,7 +144,7 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
       .join("\n");
     setTranscript(transcriptText);
     if (transcriptText.trim()) {
-      void sendData(transcriptText);
+      void sendData(transcriptText, autoTriggered);
     }
   }
 

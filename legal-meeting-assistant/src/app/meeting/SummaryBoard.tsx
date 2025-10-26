@@ -28,6 +28,8 @@ const SummaryBoard = (props: { meetingId: string }) => {
   const [hasInitialized, setHasInitialized] = useState(false);
   const [nextAutoRefreshTarget, setNextAutoRefreshTarget] = useState<number | null>(null);
 
+  const [summaryEnabled, setSummaryEnabled] = useState(false);
+
 
   const { data, refetch } = api.transcript.list.useQuery(
     {meetingId: props.meetingId}, { enabled: !!props.meetingId, refetchOnWindowFocus: false }
@@ -53,6 +55,9 @@ const SummaryBoard = (props: { meetingId: string }) => {
     Array.isArray(s) ? s.map(String).join('\n') : typeof s === 'string' ? s : '';
 
   const fetchSummaryData = async (autoTriggered = false) => {
+    if (!summaryEnabled) {
+      return;
+    }
     let latestTranscripts: TranscriptLine[] = transcripts;
     try {
       setLoading(true);
@@ -120,21 +125,57 @@ const SummaryBoard = (props: { meetingId: string }) => {
     }
   };
 
+  useEffect(() => {
+    setSummaryEnabled(false);
+    setSummaryText('');
+    setHasInitialized(false);
+    setNextAutoRefreshTarget(null);
+  }, [props.meetingId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleStop = (event: Event) => {
+      const detail = (event as CustomEvent<{ meetingId?: string }>).detail;
+      if (detail?.meetingId !== props.meetingId) return;
+      setSummaryEnabled(true);
+      setHasInitialized(false);
+    };
+
+    const handleStart = (event: Event) => {
+      const detail = (event as CustomEvent<{ meetingId?: string }>).detail;
+      if (detail?.meetingId !== props.meetingId) return;
+      setSummaryEnabled(false);
+      setSummaryText('');
+      setHasInitialized(false);
+      setNextAutoRefreshTarget(null);
+      setError(null);
+    };
+
+    window.addEventListener('meeting-stt-stopped', handleStop as EventListener);
+    window.addEventListener('meeting-stt-started', handleStart as EventListener);
+
+    return () => {
+      window.removeEventListener('meeting-stt-stopped', handleStop as EventListener);
+      window.removeEventListener('meeting-stt-started', handleStart as EventListener);
+    };
+  }, [props.meetingId]);
+
   // first time and has transcription, run aotu once
   useEffect(() => {
     const transcriptCount = transcripts.length;
-    if (!props.meetingId || transcriptCount === 0) return;
+    if (!props.meetingId || transcriptCount === 0 || !summaryEnabled) return;
 
     if (!hasInitialized && !loading) {
       setHasInitialized(true);
       void fetchSummaryData();
     }
-  }, [props.meetingId, transcripts.length, hasInitialized, loading]);
+  }, [props.meetingId, transcripts.length, hasInitialized, loading, summaryEnabled]);
 
   // Random threshold auto refresh
   useEffect(() => {
     const transcriptCount = transcripts.length;
-    if (!props.meetingId || transcriptCount === 0) return;
+    if (!props.meetingId || transcriptCount === 0 || !summaryEnabled) return;
 
     if (nextAutoRefreshTarget === null) {
       scheduleNextAutoRefresh(transcriptCount);
@@ -144,7 +185,7 @@ const SummaryBoard = (props: { meetingId: string }) => {
     if (transcriptCount >= nextAutoRefreshTarget && !loading) {
       void fetchSummaryData(true);
     }
-  }, [props.meetingId, transcripts.length, nextAutoRefreshTarget, loading]);
+  }, [props.meetingId, transcripts.length, nextAutoRefreshTarget, loading, summaryEnabled]);
 
   // Export plain text
   const exportSummary = () => {
@@ -171,7 +212,7 @@ const SummaryBoard = (props: { meetingId: string }) => {
             <button
               onClick={() => void fetchSummaryData()}
               className="px-3 py-2 rounded-lg shadow-md text-sm hover:bg-gray-50 cursor-pointer flex items-center"
-              disabled={loading}
+              disabled={loading || !summaryEnabled}
             >
               <ArrowPathIcon className="w-5 h-5 mr-2" />
               {loading ? 'Refreshing...' : 'Refresh Summary'}

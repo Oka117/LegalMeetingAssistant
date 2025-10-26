@@ -23,6 +23,7 @@ function formatTime(sec: number) {
 }
 
 const MERGE_DELAY = 1500; // Delay time for merging sentences
+const DEFAULT_SPEAKER = "Speaker01";
 
 export default function MeetingLiveSTT({
   meetingId,
@@ -33,7 +34,7 @@ export default function MeetingLiveSTT({
 }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [running, setRunning] = useState(false);
-  const [speaker, setSpeaker] = useState("Client");
+  const [recError, setRecError] = useState<string | null>(null);
   const [recordings, setRecordings] = useState<Recording[]>([]);
 
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -47,6 +48,8 @@ export default function MeetingLiveSTT({
   const bufferSpeaker = useRef<string | null>(null);
   const bufferTs = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runningRef = useRef(running);
+  const autoStartAttempted = useRef(false);
 
   // Recorder refs
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -113,7 +116,7 @@ export default function MeetingLiveSTT({
       if (!result.isFinal) return; // Only accept final results
 
       const nowSec = Math.floor(performance.now() / 1000);
-      const who = speaker;
+      const who = DEFAULT_SPEAKER;
 
       if (!bufferSpeaker.current) {
         bufferSpeaker.current = who;
@@ -139,7 +142,7 @@ export default function MeetingLiveSTT({
       await flush();
 
       // if still running, keep listening
-      if (running) {
+      if (runningRef.current) {
         console.log("Keep running")
         rec.start();
       }
@@ -151,29 +154,33 @@ export default function MeetingLiveSTT({
       } catch {}
       flush();
     };
-  }, [rec, meetingId, speaker]);
+  }, [rec, meetingId]);
 
-  const recordConsent = async () => {
-    const ts = Math.floor(performance.now() / 1000);
-    await flush();
+  useEffect(() => {
+    runningRef.current = running;
+  }, [running]);
 
-    setLines((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), ts, speaker: "System", text: "Client consent recorded", system: true },
-    ]);
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  // const recordConsent = async () => {
+  //   const ts = Math.floor(performance.now() / 1000);
+  //   await flush();
 
-    try {
-      await addConsent.mutateAsync({
-        meetingId,
-        text: "Client consent recorded",
-        atSeconds: ts,
-        notedBy: "UI",
-      });
-    } catch (e) {
-      console.log("addConsent failed", e);
-    }
-  };
+  //   setLines((prev) => [
+  //     ...prev,
+  //     { id: crypto.randomUUID(), ts, speaker: "System", text: "Client consent recorded", system: true },
+  //   ]);
+  //   bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+
+  //   try {
+  //     await addConsent.mutateAsync({
+  //       meetingId,
+  //       text: "Client consent recorded",
+  //       atSeconds: ts,
+  //       notedBy: "UI",
+  //     });
+  //   } catch (e) {
+  //     console.log("addConsent failed", e);
+  //   }
+  // };
 
   // ---- Recording meeting audio control ----
   /**
@@ -239,44 +246,77 @@ export default function MeetingLiveSTT({
     mediaRecorderRef.current?.stop();
     mediaRecorderRef.current = null;
   };
+
+  const emitLifecycleEvent = (type: "meeting-stt-started" | "meeting-stt-stopped") => {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(
+      new CustomEvent(type, {
+        detail: { meetingId },
+      }),
+    );
+  };
+
+  useEffect(() => {
+    if (!rec) {
+      setRecError("This browser does not support speech recognition.");
+      return;
+    }
+    if (autoStartAttempted.current) return;
+    autoStartAttempted.current = true;
+
+    try {
+      rec.start();
+      startRecording();
+      setRunning(true);
+      runningRef.current = false;
+      emitLifecycleEvent("meeting-stt-stopped");
+      runningRef.current = true;
+      emitLifecycleEvent("meeting-stt-started");
+      setRecError(null);
+    } catch (error) {
+      console.error("Failed to start recognition", error);
+      setRecError("Failed to start speech recognition.");
+    }
+  }, [rec]);
+
+  const stopAll = async () => {
+    await flush();
+    setRunning(false);
+    runningRef.current = false;
+    emitLifecycleEvent("meeting-stt-stopped");
+    
+    try {
+      rec?.stop();
+    } catch (error) {
+      console.error("Failed to stop recognition", error);
+    }
+    stopRecording();
+  };
   // ---- Recording control ----
 
   return (
     <section className="space-y-3">
       {/* Toolbar section */}
       <div className="flex items-center gap-2 flex-wrap">
-        <div className="relative">
-          <select
-            value={speaker}
-            onChange={async (e) => {
-              await flush();
-              setSpeaker(e.target.value);
-            }}
-            className="rounded-lg shadow-md py-2 pl-4 pr-8 text-sm cursor-pointer hover:bg-gray-50 appearance-none focus:outline-none focus:ring-2 focus:ring-gray-300"
-          >
-            <option>Speaker</option>
-            {/* <option>Lawyer</option> */}
-          </select>
-          <ChevronDownIcon 
-            className="w-4 h-4 inline-block absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500"
-          />
-        </div>
+        
 
         <button
-          className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer"
+          className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           onClick={() => {
-            if (!rec) return alert("This browser not support STT.");
-            if (!running) {
-              rec.start();
-              startRecording();
-              setRunning(true);
-            } else {
-              rec.stop();
-              stopRecording();
-            }
+            // if (!rec) return alert("This browser not support STT.");
+            // if (!running) {
+            //   rec.start();
+            //   startRecording();
+            //   setRunning(true);
+            // } else {
+            //   rec.stop();
+            //   stopRecording();
+            // }
+            void stopAll();
           }}
+          disabled={!running}
         >
-          {running ? <PauseIcon className="w-5 h-5 mr-1" /> : <PlayIcon className="w-5 h-5 mr-1" />}
+          {/* {running ? <PauseIcon className="w-5 h-5 mr-1" /> : <PlayIcon className="w-5 h-5 mr-1" />}
           {running ? "Stop" : "Start"}
         </button>
 
@@ -284,7 +324,9 @@ export default function MeetingLiveSTT({
           className="px-3 py-2 rounded-lg shadow-md text-sm  hover:bg-gray-50 cursor-pointer"
           onClick={recordConsent}
         >
-          Consent
+          Consent */}
+          <StopIcon className="w-5 h-5 mr-1" />
+          Stop
         </button>
 
         {children}
@@ -292,8 +334,14 @@ export default function MeetingLiveSTT({
 
       {/* Transcript display */}
       <div className="h-64 overflow-auto rounded-lg shadow-md p-2 bg-white/80 text-sm">
-        {lines.length === 0 && (
-          <div className="text-gray-500">Press Start and speak...</div>
+        {/* {lines.length === 0 && (
+          <div className="text-gray-500">Press Start and speak...</div> */}
+        {recError && <div className="text-red-500">{recError}</div>}
+        {!recError && lines.length === 0 && running && (
+          <div className="text-gray-500">Listening...</div>
+        )}
+        {!recError && lines.length === 0 && !running && (
+          <div className="text-gray-500">Transcription stopped.</div>
         )}
         {lines.map((l) => (
           <div key={l.id}>
