@@ -163,8 +163,7 @@ const SummaryBoard = (props: { meetingId: string }) => {
 
   return (
     <div className="w-full">
-      <div className="h-full w-full rounded-lg bg-white p-4 shadow-md">
-        <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
+      <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
           <h2 className="text-xl font-bold text-gray-800">
             Meeting Summary Board
           </h2>
@@ -187,6 +186,8 @@ const SummaryBoard = (props: { meetingId: string }) => {
             </button>
           </div>
         </div>
+      <div className="h-full w-full rounded-lg bg-white p-4 shadow-md">
+        
 
         {loading ? (
           <div className="flex justify-center items-center py-10">

@@ -6,6 +6,7 @@ import {
   ChevronDownIcon,
   PauseIcon,
   PlayIcon,
+  StopIcon
 } from '@heroicons/react/24/solid'
 
 // A single transcript line

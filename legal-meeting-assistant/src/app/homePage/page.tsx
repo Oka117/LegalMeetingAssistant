@@ -22,7 +22,7 @@ const tiers = [
     id: "2",
     href: "#",
     // price: { monthly: "$19", annually: "$15" },
-    description: "Easily plan, organize, and manage meetings.",
+    description: "Easily plan, organise, and manage meetings.",
     features: [ "Create, edit, and cancel meetings directly in the dashboard",
       "Easily track meeting history"],
   },
@@ -33,7 +33,7 @@ const tiers = [
     // price: { monthly: "$49", annually: "$39" },
     description: "Generate concise and structured summaries from meeting transcripts with AI assistance.",
     features: [
-      "Automatic summarization of long discussions",
+      "Automatic summarisation of long discussions",
       "Key decisions and action items extraction",
       "AI-driven context understanding for accuracy",
       "Downloadable meeting notes as text files",
@@ -46,7 +46,7 @@ const tiers = [
     // price: { monthly: "$99", annually: "$79" },
     description: "Receive instant AI-powered legal and non-legal feedback during meetings.",
     features: [
-      "AI identifies majoy problems as clients speak",
+      "AI identifies major problems as clients speak",
       "Real-time legal/non-legal suggestions for client communication improvement",
       "Integration with DeepSeek Chat feedback models",
       "Secure, confidential data processing within your session",
@@ -63,11 +63,11 @@ export default async function HomePage() {
           <div className="mx-auto max-w-4xl sm:text-center">
             {/* <h2 className="text-xl font-semibold text-indigo-600 dark:text-indigo-400">Introduction</h2> */}
             <p className="mt-2 text-5xl font-semibold tracking-tight text-pretty text-gray-900 sm:text-6xl sm:text-balance dark:text-white">
-              Need Help On Your Legal Meeting?
+              Need Help On Your Legal Meetings?
             </p>
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-lg font-medium text-pretty text-gray-600 sm:text-center sm:text-xl/8 dark:text-gray-400">
-            We support 4 strong funcional features for you
+            We support 4 powerful funcional features for you
           </p>
           <div className="mt-20 flow-root">
             <div className="isolate -mt-16 grid max-w-sm grid-cols-1 gap-y-16 divide-y divide-gray-600 sm:mx-auto lg:-mx-8 lg:mt-0 lg:max-w-none lg:grid-cols-4 lg:divide-x lg:divide-y-0 xl:-mx-4 dark:divide-white/10">
@@ -83,7 +83,7 @@ export default async function HomePage() {
                     <span className="text-sm/6 font-semibold text-gray-600 dark:text-gray-400">/month</span>
                   </p> */}
                   
-                  <p className="mt-10 text-sm/6 font-semibold text-gray-900 dark:text-white">{tier.description}</p>
+                  <p className="min-h-[100px] mt-10 text-sm/6 font-semibold text-gray-900 dark:text-white">{tier.description}</p>
                   <ul role="list" className="mt-6 space-y-3 text-sm/6 text-gray-600 dark:text-gray-300">
                     {tier.features.map((feature) => (
                       <li key={feature} className="flex gap-x-3">

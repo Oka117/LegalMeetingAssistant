@@ -105,7 +105,7 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
   return (
     <div className="w-full flex flex-col space-y-2">
         <h2 className="text-2xl font-bold">Problems & Suggestions</h2>
-        <div className="flex gap-2">
+        {/* <div className="flex gap-2">
             <button 
                 disabled={loading}
                 onClick={fetchMeetingWords}
@@ -114,13 +114,13 @@ const SuggestionBoard = ({meetingId}: {meetingId: string}) => {
                 disabled={loading}
             className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer"
                 onClick={sendTranscript}>Start Analysis</button>
-            {/* <button 
+            <button 
                 disabled={loading}
                 className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer" onClick={sendSample}>Start Analysis Example Data</button>
             <button 
                 // disabled={transcript === ""}
-                className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer" onClick={viewData}>View Transcript</button> */}
-        </div>
+                className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer" onClick={viewData}>View Transcript</button>
+        </div> */}
         <h2 className="text-xl font-bold">Problems</h2>
         <small>The problems encountered by the client.</small>
 

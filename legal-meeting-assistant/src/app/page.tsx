@@ -61,7 +61,7 @@ export default async function Home() {
               Welcome to LegalMeetingAssistant
             </p>
             <p className="mt-10 text-2xl text-gray-600 dark:text-gray-300">
-              LegalMeetingAssistant streamlines your meeting preparation with transcription, calendaring, and
+              LegalMeetingAssistant streamlines your meeting preparation with transcription, scheduling, and
               collaboration tools designed for modern legal teams.
             </p>
             {!session?.user &&(

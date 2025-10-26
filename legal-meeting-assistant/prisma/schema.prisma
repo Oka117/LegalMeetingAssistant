@@ -82,6 +82,7 @@ model Meeting {
   mode         MeetingMode      @default(IN_PERSON)
   link         String?
   scheduledFor DateTime         @default(now())
+  scheduledUntil DateTime?
   canceled     Boolean          @default(false)
   updatedAt    DateTime         @updatedAt
   createdAt    DateTime         @default(now())
