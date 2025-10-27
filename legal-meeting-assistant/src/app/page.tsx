@@ -56,12 +56,15 @@ export default async function Home() {
         </div>
         <div className="relative mx-auto flex min-h-screen w-full items-center justify-center px-6 py-24 sm:py-32 md:pl-[33%] lg:px-8 lg:py-40">
           <div className="md:ml-auto md:w-2/3 lg:w-1/2 lg:pl-24 xl:pl-32">
-            <h2 className="text-2xl font-semibold" style={{ color: "#0153A0" }}>UniSA ICT Capstone Project</h2>
+            <h2 className="text-2xl font-semibold" style={{ color: "#0153A0" }}>University of South Australia: ICT Capstone Project</h2>
             <p className="mt-10 text-7xl font-semibold tracking-tight text-gray-900 sm:text-6xl dark:text-white">
-              Welcome to LegalMeetingAssistant
+              Welcome to
+            </p>
+            <p className="text-7xl font-semibold tracking-tight text-gray-900 sm:text-6xl dark:text-white">
+              Legal Meeting Assistant
             </p>
             <p className="mt-10 text-2xl text-gray-600 dark:text-gray-300">
-              LegalMeetingAssistant streamlines your meeting preparation with transcription, scheduling, and
+              Legal Meeting Assistant streamlines your meeting preparation with transcription, scheduling, and
               collaboration tools designed for modern legal teams.
             </p>
             {!session?.user &&(

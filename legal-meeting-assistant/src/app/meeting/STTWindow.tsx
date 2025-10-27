@@ -14,6 +14,10 @@ export const dynamic = "force-dynamic";
 interface STTWindowProps {
   meetingId?: string;
 }
+const pad = (value: number) => value.toString().padStart(2, "0");
+
+const formatDateTimeDisplay = (date: Date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
 export default async function STTWindow({ meetingId }: STTWindowProps) {
   // create a tRPC caller, query data from server directly
@@ -66,7 +70,7 @@ export default async function STTWindow({ meetingId }: STTWindowProps) {
       </h1>
       {scheduledFor && (
         <p className="mb-4 text-sm text-gray-500">
-          Scheduled for {scheduledFor.toLocaleString()}
+          Scheduled for {formatDateTimeDisplay(scheduledFor)}
           {meeting.canceled ? " · This meeting is canceled." : ""}
         </p>
       )}

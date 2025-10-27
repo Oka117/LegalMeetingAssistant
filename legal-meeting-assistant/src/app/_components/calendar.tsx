@@ -28,7 +28,7 @@ const LOCALE = 'en-AU'
 const TZ = 'Australia/Adelaide'
 const monthYearFmt = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric', timeZone: TZ, })
 const longDateFmt  = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ, })
-const timeFmt      = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: TZ, })
+// const timeFmt      = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: TZ, })
 function classNames(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ')
 }
@@ -60,6 +60,8 @@ const MODE_LABELS: Record<MeetingMode, string> = {
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const pad = (value: number) => value.toString().padStart(2, '0')
+const formatDateTimeDisplay = (date: Date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 
 const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1)
 
@@ -107,7 +109,7 @@ const formatLongDate = (date: Date) => longDateFmt.format(date)
   //   year: 'numeric',
   // })
 
-const formatTime = (date: Date) => timeFmt.format(date)
+// const formatTime = (date: Date) => timeFmt.format(date)
   // date.toLocaleTimeString(undefined, {
   //   hour: '2-digit',
   //   minute: '2-digit',
@@ -434,7 +436,9 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
             ) : (
               meetingsForSelectedDate.map((meeting) => {
                 const scheduledDate = getScheduledDate(meeting)
-                const isoDate = scheduledDate.toISOString()
+                // const isoDate = scheduledDate.toISOString()
+                const displayDate = formatDateTimeDisplay(scheduledDate)
+                const machineDate = formatDatetimeLocal(scheduledDate)
 
                 return (
                   <li key={meeting.id} className="relative flex gap-x-6 py-6">
@@ -461,8 +465,8 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                       <dl className="flex flex-col gap-y-2 text-gray-500 xl:flex-row xl:items-center xl:gap-x-6">
                         <div className="flex items-center gap-x-2">
                           <CalendarIcon aria-hidden="true" className="size-5 text-gray-400" />
-                          <time dateTime={isoDate} suppressHydrationWarning>
-                            {formatTime(scheduledDate)}
+                          <time dateTime={machineDate} suppressHydrationWarning>
+                            {displayDate}
                           </time>
                         </div>
                         {meeting.location && (
