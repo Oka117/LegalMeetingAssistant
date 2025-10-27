@@ -1,17 +1,40 @@
+import type { PrismaClient } from "@prisma/client";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { createTRPCRouter, publicProcedure } from "../trpc";
+
+import { createTRPCRouter, protectedProcedure } from "../trpc";
+
+type ProtectedContext = {
+  db: PrismaClient;
+  session: { user: { id: string } };
+};
+
+const assertOwnedMeeting = async (ctx: ProtectedContext, meetingId: string) => {
+  const meeting = await ctx.db.meeting.findFirst({
+    where: { id: meetingId, ownerId: ctx.session.user.id },
+  });
+
+  if (!meeting) {
+    throw new TRPCError({ code: "NOT_FOUND" });
+  }
+
+  return meeting;
+};
 
 export const transcriptRouter = createTRPCRouter({
-  upsertMeeting: publicProcedure
+  upsertMeeting: protectedProcedure
     .input(z.object({ title: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const meeting = await ctx.db.meeting.create({
-        data: { title: input.title ?? "Untitled" },
+        data: {
+          title: input.title ?? "Untitled",
+          ownerId: ctx.session.user.id,
+        },
       });
       return meeting;
     }),
 
-  addLine: publicProcedure
+  addLine: protectedProcedure
     .input(z.object({
       meetingId: z.string(),
       speaker: z.string(),
@@ -19,10 +42,18 @@ export const transcriptRouter = createTRPCRouter({
       timestampSec: z.number().int().nonnegative(),
     }))
     .mutation(async ({ ctx, input }) => {
-      return ctx.db.transcriptLine.create({ data: input });
+      await assertOwnedMeeting(ctx, input.meetingId);
+
+      const { meetingId, speaker, text, timestampSec } = input;
+      return ctx.db.transcriptLine.create({ data:{
+          meeting: { connect: { id: meetingId } },
+          speaker,
+          text,
+          timestampSec,
+        },});
     }),
 
-  addConsent: publicProcedure
+  addConsent: protectedProcedure
     .input(z.object({
       meetingId: z.string(),
       notedBy: z.string().optional(),
@@ -30,12 +61,20 @@ export const transcriptRouter = createTRPCRouter({
       atSeconds: z.number().int().nonnegative(),
     }))
     .mutation(async ({ ctx, input }) => {
-      return ctx.db.consent.create({ data: input });
+      const { meetingId, notedBy, text, atSeconds } = input;
+      return ctx.db.consent.create({ data:{
+          meeting: { connect: { id: meetingId } },
+          notedBy: notedBy ?? null,
+          text,
+          atSeconds,
+        }, });
     }),
 
-  list: publicProcedure
+  list: protectedProcedure
     .input(z.object({ meetingId: z.string() }))
     .query(async ({ ctx, input }) => {
+      await assertOwnedMeeting(ctx, input.meetingId);
+      
       return ctx.db.meeting.findUnique({
         where: { id: input.meetingId },
         include: {

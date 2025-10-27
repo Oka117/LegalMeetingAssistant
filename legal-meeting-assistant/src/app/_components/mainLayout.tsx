@@ -15,20 +15,20 @@ import {
 } from '@heroicons/react/24/outline'
 import styles from './mainLayout.module.css'
 const navigation = [
-  { name: 'Home', href: '/testPage', icon: HomeIcon},
+  { name: 'Home', href: '/homePage', icon: HomeIcon},
   { name: 'Calendar', href: '/calendar', icon: CalendarIcon},
   { name: 'Meeting', href: '#', icon: FolderIcon,
      children: [
       { name: 'Transcripts',  href: '/meeting',  icon: MicrophoneIcon },
-      { name: 'Summary',   href: '#',   icon: FolderIcon },
+      // { name: 'Summary',   href: '#',   icon: FolderIcon },
     ],
   },
 ]
-const teams = [
-  { id: 1, name: 'Lawyers', href: '#', initial: 'L', current: false },
-  { id: 2, name: 'Clients', href: '#', initial: 'C', current: false },
-  { id: 3, name: 'IT Team', href: '#', initial: 'I', current: false },
-]
+// const teams = [
+//   { id: 1, name: 'Lawyers', href: '#', initial: 'L', current: false },
+//   { id: 2, name: 'Clients', href: '#', initial: 'C', current: false },
+//   { id: 3, name: 'IT Team', href: '#', initial: 'I', current: false },
+// ]
 
 type matchMode = 'exact' | 'prefix';
 
@@ -102,12 +102,12 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                 <div className="relative flex h-16 shrink-0 items-center">
                   <img
                     alt="Company"
-                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Logo-unisa-portrait-blue.svg/330px-Logo-unisa-portrait-blue.svg.png?20220227073623"
+                    src="/unisaLogo.png"
                     className={styles.logoLight}
                   />
                   <img
                     alt="Company"
-                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Logo-unisa-portrait-blue.svg/330px-Logo-unisa-portrait-blue.svg.png?20220227073623"
+                    src="/unisaLogo.png"
                     className={styles.logoDark}
                   />
                 </div>
@@ -182,7 +182,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                         })}
                       </ul>
                     </li>
-                    <li>
+                    {/* <li>
                       <div className={styles.navSectionTitle}>Teams</div>
                       <ul role="list" className={styles.navList}>
                         {teams.map((team) => (
@@ -203,7 +203,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                           </li>
                         ))}
                       </ul>
-                    </li>
+                    </li> */}
                   </ul>
                 </nav>
               </div>
@@ -218,12 +218,12 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
             <div className="flex h-16 shrink-0 items-center">
               <img
                 alt="Unisa"
-                src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Logo-unisa-portrait-blue.svg/330px-Logo-unisa-portrait-blue.svg.png?20220227073623"
+                src="/unisaLogo.png"
                 className={styles.logoDark}
               />
               <img
                 alt="Unisa"
-                src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Logo-unisa-portrait-blue.svg/330px-Logo-unisa-portrait-blue.svg.png?20220227073623"
+                src="/unisaLogo.png"
                 className={styles.logoLight}
               />
             </div>    
@@ -309,7 +309,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                     ))} old bar icon*/}
                   </ul>
                 </li>
-                <li>
+                {/* <li>
                   <div className={styles.navSectionTitle}>Teams</div>
                   <ul role="list" className="-mx-2 mt-2 space-y-1">
                     {teams.map((team) => (
@@ -329,7 +329,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
                       </li>
                     ))}
                   </ul>
-                </li>
+                </li> */}
                 <li className="-mx-6 mt-auto">
                   <a
                     href="#"

@@ -1,5 +1,6 @@
 import { postRouter } from "~/server/api/routers/post";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
+import { meetingRouter } from "./routers/meeting";
 import { transcriptRouter } from "./routers/transcript";
 
 /**
@@ -9,6 +10,7 @@ import { transcriptRouter } from "./routers/transcript";
  */
 export const appRouter = createTRPCRouter({
   post: postRouter,
+  meeting: meetingRouter,
   transcript: transcriptRouter,
 });
 
