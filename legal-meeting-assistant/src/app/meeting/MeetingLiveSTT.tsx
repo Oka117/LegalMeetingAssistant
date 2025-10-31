@@ -23,7 +23,7 @@ function formatTime(sec: number) {
 }
 
 const MERGE_DELAY = 1500; // Delay time for merging sentences
-const DEFAULT_SPEAKER = "Speaker01";
+const DEFAULT_SPEAKER = "Speaker";
 
 export default function MeetingLiveSTT({
   meetingId,
