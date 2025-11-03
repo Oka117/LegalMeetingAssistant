@@ -23,7 +23,7 @@ function formatTime(sec: number) {
 }
 
 const MERGE_DELAY = 1500; // Delay time for merging sentences
-const DEFAULT_SPEAKER = "Speaker";
+const DEFAULT_SPEAKER = "Speaker01";
 
 export default function MeetingLiveSTT({
   meetingId,
@@ -206,7 +206,20 @@ export default function MeetingLiveSTT({
 
   const startRecording = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Get system voices
+      // const systemStream = await navigator.mediaDevices.getDisplayMedia({
+      //   audio: true,
+      //   video: false
+      // });
+      // Get microphone voices
+      const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      // Merge both
+      const stream = new MediaStream([
+        // ...systemStream.getAudioTracks(),
+        ...micStream.getAudioTracks(),
+      ]);
+
       const recorder = new MediaRecorder(stream);
       mediaRecorderRef.current = recorder;
       chunksRef.current = [];
@@ -303,32 +316,24 @@ export default function MeetingLiveSTT({
         <button
           className="flex rounded-lg shadow-md items-center px-3 py-2 text-sm bg-gray-800 hover:bg-gray-900 text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           onClick={() => {
-            // if (!rec) return alert("This browser not support STT.");
-            // if (!running) {
-            //   rec.start();
-            //   startRecording();
-            //   setRunning(true);
-            // } else {
-            //   rec.stop();
-            //   stopRecording();
-            // }
-            void stopAll();
+            if (!rec) return alert("This browser not support STT.");
+            if (!running) {
+              rec.start();
+              startRecording();
+              setRunning(true);
+              runningRef.current = false;
+              emitLifecycleEvent("meeting-stt-stopped");
+              runningRef.current = true;
+              emitLifecycleEvent("meeting-stt-started");
+              setRecError(null);
+            } else {
+              stopAll();
+            }
           }}
-          disabled={!running}
         >
-          {/* {running ? <PauseIcon className="w-5 h-5 mr-1" /> : <PlayIcon className="w-5 h-5 mr-1" />}
+          {running ? <PauseIcon className="w-5 h-5 mr-1" /> : <PlayIcon className="w-5 h-5 mr-1" />}
           {running ? "Stop" : "Start"}
         </button>
-
-        <button
-          className="px-3 py-2 rounded-lg shadow-md text-sm  hover:bg-gray-50 cursor-pointer"
-          onClick={recordConsent}
-        >
-          Consent */}
-          <StopIcon className="w-5 h-5 mr-1" />
-          Stop
-        </button>
-
         {children}
       </div>
 

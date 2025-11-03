@@ -3,12 +3,13 @@ from openai import OpenAI
 import os
 import json
 import whisperx
+import time
 from transformers import T5ForConditionalGeneration, T5Tokenizer
 api = NinjaAPI()
 from .models import MeetingTranscript
 
 # the folder to save meeting audio files
-AUDIO_FOLDER = "audio/"
+AUDIO_FOLDER = os.path.abspath("audio/")
 # create the folder if it does not exist
 if not os.path.exists(AUDIO_FOLDER):
     os.makedirs(AUDIO_FOLDER)
@@ -26,7 +27,7 @@ model_a, metadata = whisperx.load_align_model(language_code="en", device="cpu", 
 diarize_model = whisperx.diarize.DiarizationPipeline(
     model_name="pyannote/speaker-diarization-3.1",
     device="cpu",
-    use_auth_token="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"
+    use_auth_token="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"
 )
 
 
@@ -49,7 +50,11 @@ def upload_audio(request, meeting_id: str, file: UploadedFile = File(...)):
         for chunk in file.chunks():
             f.write(chunk)
     print("File saved to:", file_path)
+    
+    time.sleep(2)  # wait for 2 seconds to ensure file is fully written
 
+    if not os.path.exists(file_path):
+            return {"error": f"File was not created at {file_path}"}
     # read audio file
     audio = whisperx.load_audio(file_path)
     result = whisper_model.transcribe(audio, language="en", batch_size=4)
@@ -76,11 +81,18 @@ def upload_audio(request, meeting_id: str, file: UploadedFile = File(...)):
         })
     
     # create a new meeting transcript record
-    MeetingTranscript.objects.create(
-        meeting_id=meeting_id,
-        status="success",
-        typescripts=json.dumps(srt)
-    )
+    # MeetingTranscript.objects.create(
+    #     meeting_id=meeting_id,
+    #     status="success",
+    #     typescripts=json.dumps(srt)
+    # )
+    MeetingTranscript.objects.update_or_create(
+    meeting_id=meeting_id, 
+    defaults={
+        'status': 'success',
+        'typescripts': json.dumps(srt),
+    }
+)
 
     # Process the uploaded voice file here
     return {
@@ -274,7 +286,8 @@ The following content is the chat history of your communication with the client.
 # constraints
 - Do not fabricate legal advice; only provide suggestions based on existing legal knowledge
 - Non-legal suggestions may include recommendations such as advising the client to consult a professional lawyer or contact legal departments
-
+- All legal advice must be based on Australian law, and legal suggestions should reference relevant Australian Acts or legal terminology where appropriate (e.g., Fair Work Act 2009 (Cth), Privacy Act 1988 (Cth))
+- If uncertain, provide general Australian legal guidance and recommend contacting an Australian lawyer
 # response format
 - Only return json data, no other tag.
 {
