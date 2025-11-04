@@ -160,29 +160,8 @@ export default function MeetingLiveSTT({
     runningRef.current = running;
   }, [running]);
 
-  // const recordConsent = async () => {
-  //   const ts = Math.floor(performance.now() / 1000);
-  //   await flush();
 
-  //   setLines((prev) => [
-  //     ...prev,
-  //     { id: crypto.randomUUID(), ts, speaker: "System", text: "Client consent recorded", system: true },
-  //   ]);
-  //   bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-
-  //   try {
-  //     await addConsent.mutateAsync({
-  //       meetingId,
-  //       text: "Client consent recorded",
-  //       atSeconds: ts,
-  //       notedBy: "UI",
-  //     });
-  //   } catch (e) {
-  //     console.log("addConsent failed", e);
-  //   }
-  // };
-
-  // ---- Recording meeting audio control ----
+  // Recording meeting audio control
   /**
    * Upload meeting audio to server, and transfer to transcript
    * @param blob meeting audio
@@ -209,7 +188,7 @@ export default function MeetingLiveSTT({
       // Get system voices
       // const systemStream = await navigator.mediaDevices.getDisplayMedia({
       //   audio: true,
-      //   video: false
+      //   video: true
       // });
       // Get microphone voices
       const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -305,8 +284,8 @@ export default function MeetingLiveSTT({
     }
     stopRecording();
   };
-  // ---- Recording control ----
 
+  // Recording control
   return (
     <section className="space-y-3">
       {/* Toolbar section */}

@@ -5,9 +5,9 @@ import json
 import whisperx
 import time
 from transformers import T5ForConditionalGeneration, T5Tokenizer
-api = NinjaAPI()
 from .models import MeetingTranscript
 
+api = NinjaAPI()
 # the folder to save meeting audio files
 AUDIO_FOLDER = os.path.abspath("audio/")
 # create the folder if it does not exist
