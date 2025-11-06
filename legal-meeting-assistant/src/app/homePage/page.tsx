@@ -9,11 +9,9 @@ const tiers = [
     name: "Live Speech to Text",
     id: "1",
     href: "#",
-    // price: { monthly: "$9", annually: "$7" },
     description: "Convert spoken conversations into accurate, real-time transcripts during your legal meetings.",
     features: ["Automatic transcription of conversations",
       "Real-time text display during sessions",
-      // "Multi-speaker recognition with timestamps",
       "Export transcripts as text files",
       "Noise reduction for clearer audio capture",],
   },
@@ -21,7 +19,6 @@ const tiers = [
     name: "Meeting Scheduler",
     id: "2",
     href: "#",
-    // price: { monthly: "$19", annually: "$15" },
     description: "Easily plan, organise, and manage meetings.",
     features: [ "Create, edit, and cancel meetings directly in the dashboard",
       "Easily track meeting history"],
@@ -30,7 +27,6 @@ const tiers = [
     name: "Summarised Note",
     id: "3",
     href: "#",
-    // price: { monthly: "$49", annually: "$39" },
     description: "Generate concise and structured summaries from meeting transcripts with AI assistance.",
     features: [
       "Automatic summarisation of long discussions",
@@ -43,7 +39,6 @@ const tiers = [
     name: "Real time AI feedback",
     id: "4",
     href: "#",
-    // price: { monthly: "$99", annually: "$79" },
     description: "Receive instant AI-powered legal and non-legal feedback during meetings.",
     features: [
       "AI identifies major problems as clients speak",
@@ -61,7 +56,7 @@ export default async function HomePage() {
       <div className="bg-white py-6 sm:py-8 dark:bg-gray-900">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mx-auto max-w-4xl sm:text-center">
-            {/* <h2 className="text-xl font-semibold text-indigo-600 dark:text-indigo-400">Introduction</h2> */}
+            
             <p className="mt-2 text-5xl font-semibold tracking-tight text-pretty text-gray-900 sm:text-6xl sm:text-balance dark:text-white">
               Need Help On Your Legal Meetings?
             </p>
@@ -76,13 +71,7 @@ export default async function HomePage() {
                   <h3 id={tier.id} className="text-2xl font-semibold text-gray-900 dark:text-white">
                     {tier.name}
                   </h3>
-                  {/* <p className="mt-6 flex items-baseline gap-x-1">
-                    <span className="text-5xl font-semibold tracking-tight text-gray-900 dark:text-white">
-                      {tier.price.monthly}
-                    </span>
-                    <span className="text-sm/6 font-semibold text-gray-600 dark:text-gray-400">/month</span>
-                  </p> */}
-                  
+                
                   <p className="min-h-[100px] mt-10 text-sm/6 font-semibold text-gray-900 dark:text-white">{tier.description}</p>
                   <ul role="list" className="mt-6 space-y-3 text-sm/6 text-gray-600 dark:text-gray-300">
                     {tier.features.map((feature) => (

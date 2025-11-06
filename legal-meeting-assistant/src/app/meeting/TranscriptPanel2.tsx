@@ -34,7 +34,7 @@ export default function TranscriptPanel2({ meetingId }) {
   return (
     <div>
     <div className='flex items-center justify-between mb-2'>
-        <h2 className="text-lg font-semibold">Transcript (from Server)</h2>
+        <h2 className="text-lg font-semibold">Distinguish History</h2>
       <button 
         onClick={handleRefresh}
         disabled={loading}

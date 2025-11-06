@@ -6,6 +6,7 @@ import "./src/env.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
+  devIndicators: false,
   async rewrites() {
     if (process.env.NEXT_PUBLIC_API_URL) {
       return [

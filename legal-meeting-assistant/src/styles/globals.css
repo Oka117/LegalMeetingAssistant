@@ -4,3 +4,12 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
+@layer base {
+  /*
+    Hide Next.js dev overlay (bottom-right error/reload button).
+    There is no official config to fully disable it, so we remove it via CSS.
+  */
+  nextjs-portal {
+    display: none !important;
+  }
+}

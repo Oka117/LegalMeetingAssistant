@@ -20,15 +20,18 @@ import {
   Transition,
   TransitionChild,
 } from '@headlessui/react'
+// Local React utilities and Next.js navigation helper
 import { Fragment, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-
+// Typed tRPC hooks expose meeting queries and mutations
 import { api, type RouterOutputs } from '~/trpc/react'
+// Configure reusable locale aware date formatters
 const LOCALE = 'en-AU'
 const TZ = 'Australia/Adelaide'
 const monthYearFmt = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric', timeZone: TZ, })
 const longDateFmt  = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ, })
 // const timeFmt      = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: TZ, })
+// Tailwind-friendly helper that joins truthy class names
 function classNames(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ')
 }
@@ -36,6 +39,7 @@ function classNames(...classes: Array<string | false | null | undefined>) {
 type Meeting = RouterOutputs['meeting']['list'][number]
 type MeetingMode = Meeting['mode']
 
+// Structure used to hold form values within local state
 type FormState = {
   title: string
   scheduledFor: string
@@ -59,20 +63,23 @@ const MODE_LABELS: Record<MeetingMode, string> = {
 
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
+// Helper that pads numbers to two digits for consistent formatting
 const pad = (value: number) => value.toString().padStart(2, '0')
+// Format a meeting timestamp for the list view card text
 const formatDateTimeDisplay = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
-
+// Determine the first day of the provided month
 const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1)
-
+// Create a copy of the date shifted by a number of calendar months
 const addMonths = (date: Date, amount: number) =>
   new Date(date.getFullYear(), date.getMonth() + amount, 1)
-
+// Compare two Date objects using only the date portion
 const isSameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() &&
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate()
 
+// Roll the provided date back to the Monday of that week
 const startOfWeek = (date: Date) => {
   const result = new Date(date)
   const day = result.getDay() // Sunday = 0
@@ -81,7 +88,7 @@ const startOfWeek = (date: Date) => {
   result.setHours(0, 0, 0, 0)
   return result
 }
-
+// Generate 42 sequential day objects to fill the calendar grid
 const buildCalendarDays = (month: Date) => {
   const firstVisibleDay = startOfWeek(startOfMonth(month))
   return Array.from({ length: 42 }, (_, index) => {
@@ -94,9 +101,9 @@ const buildCalendarDays = (month: Date) => {
     }
   })
 }
-
+// Provide a consistent key format for grouping dates
 const toDateKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-
+// Render the visible month label above the calendar
 const formatMonthLabel = (date: Date) => monthYearFmt.format(date)
   // date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
   
@@ -115,13 +122,14 @@ const formatLongDate = (date: Date) => longDateFmt.format(date)
   //   minute: '2-digit',
   // })
 
+// Convert a Date to the string format expected by datetime-local inputs
 const formatDatetimeLocal = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
     date.getMinutes(),
   )}`
-
+// Parse the meeting's scheduled timestamp into a Date instance
 const getScheduledDate = (meeting: Meeting) => new Date(meeting.scheduledFor)
-
+// Establish default values for a new meeting form
 const defaultFormState = (date: Date): FormState => {
   const scheduled = new Date(date)
   scheduled.setHours(9, 0, 0, 0)
@@ -137,17 +145,27 @@ const defaultFormState = (date: Date): FormState => {
 
 export default function CalendarBox() {
   const router = useRouter()
+  // Currently visible month at the top of the calendar
   const [currentMonth, setCurrentMonth] = useState<Date>(() => startOfMonth(new Date()))
+  // Day that the user has selected in the grid
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date())
+  // Controls whether the create/edit dialog is open
   const [isFormOpen, setIsFormOpen] = useState(false)
+  // Indicates whether the dialog is creating a new meeting or editing an existing one
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create')
+  // Working copy of the form values
   const [formState, setFormState] = useState<FormState>(() => defaultFormState(new Date()))
+  // Meeting currently being edited (null when creating a new meeting)
   const [editingMeeting, setEditingMeeting] = useState<Meeting | null>(null)
+  // Validation or mutation error to show inside the dialog
   const [formError, setFormError] = useState<string | null>(null)
+  // Error to display above the meeting list when an action fails
   const [actionError, setActionError] = useState<string | null>(null)
-
+   // Shared tRPC utils for cache invalidation after mutations
   const utils = api.useUtils()
+  // Fetch the full list of meetings to populate the calendar
   const meetingsQuery = api.meeting.list.useQuery()
+  // Mutation used to create a brand-new meeting entry
   const createMeeting = api.meeting.create.useMutation({
     onSuccess: async (meeting) => {
       await utils.meeting.list.invalidate()
@@ -157,6 +175,7 @@ export default function CalendarBox() {
       closeForm()
     },
   })
+  // Mutation used to apply edits to an existing meeting
   const updateMeeting = api.meeting.update.useMutation({
     onSuccess: async (meeting) => {
       await utils.meeting.list.invalidate()
@@ -166,14 +185,15 @@ export default function CalendarBox() {
       closeForm()
     },
   })
+  // Mutation for marking a meeting as cancelled
   const cancelMeeting = api.meeting.cancel.useMutation({
     onSuccess: async () => {
       await utils.meeting.list.invalidate()
     },
   })
-
+  // When either mutation is pending, disable submit buttons
   const isSubmitting = createMeeting.isPending || updateMeeting.isPending
-
+   // Cache meetings in a map keyed by date for quick lookup
   const meetingsByDate = useMemo(() => {
     const map = new Map<string, Meeting[]>()
     meetingsQuery.data?.forEach((meeting) => {
@@ -191,9 +211,9 @@ export default function CalendarBox() {
 
   const selectedKey = toDateKey(selectedDate)
   const meetingsForSelectedDate = meetingsByDate.get(selectedKey) ?? []
-
+  // Build the 6x7 grid whenever the month state changes
   const days = useMemo(() => buildCalendarDays(currentMonth), [currentMonth])
-
+  // Prepare the dialog for capturing a brand-new meeting
   const openCreateForm = () => {
     setFormMode('create')
     setEditingMeeting(null)
@@ -201,7 +221,7 @@ export default function CalendarBox() {
     setFormError(null)
     setIsFormOpen(true)
   }
-
+  // Load an existing meeting into the form for editing
   const openEditForm = (meeting: Meeting) => {
     setFormMode('edit')
     setEditingMeeting(meeting)
@@ -217,7 +237,7 @@ export default function CalendarBox() {
     setFormError(null)
     setIsFormOpen(true)
   }
-
+  // Reset the dialog state and hide it from view
   const closeForm = () => {
     // if (isSubmitting) return
     setIsFormOpen(false)
@@ -225,7 +245,7 @@ export default function CalendarBox() {
     setFormError(null)
     setFormState(defaultFormState(selectedDate))
   }
-
+  // Validate input and send create/update requests to the server
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setFormError(null)
@@ -287,7 +307,7 @@ export default function CalendarBox() {
       setFormError(error instanceof Error ? error.message : 'Failed to save meeting.')
     }
   }
-
+  // Prompt the user for confirmation before cancelling a meeting
   const handleCancelMeeting = async (meeting: Meeting) => {
     setActionError(null)
     const confirmed = window.confirm(`Cancel meeting "${meeting.title ?? 'Untitled'}"?`)
@@ -310,7 +330,7 @@ export default function CalendarBox() {
 
   const showLocationField = formState.mode !== 'ONLINE'
   const showLinkField = formState.mode !== 'IN_PERSON'
-  // mode placeholder
+  // Placeholder helper text adjusts based on the meeting mode requirements
   const getLocationPlaceholder = (mode: MeetingMode) =>
   mode === 'IN_PERSON'
     ? 'Must have a location for in-person meeting'
@@ -350,6 +370,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
               <div key={label}>{label}</div>
             ))}
           </div>
+          {/* Grid of selectable day buttons */}
           <div className="isolate mt-2 grid grid-cols-7 gap-px rounded-lg bg-gray-200 text-sm shadow-sm ring-1 ring-gray-200">
             {days.map((day, dayIdx) => {
               const key = toDateKey(day.date)
@@ -408,6 +429,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
               )
             })}
           </div>
+          {/* Trigger button to open the create meeting dialog */}
           <button
             type="button"
             onClick={openCreateForm}
@@ -442,6 +464,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
 
                 return (
                   <li key={meeting.id} className="relative flex gap-x-6 py-6">
+                    {/* Clickable meeting leading into the specific meeting transcipt page */}
                     <div
                       role="button"
                       tabIndex={0}
@@ -495,7 +518,9 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                         <p className="text-sm text-gray-600">{meeting.description}</p>
                       )}
                     </div>
+                    {/* Overflow menu that exposes edit and cancel actions */}
                     <Menu as="div" className="absolute top-6 right-0">
+                      {/* Button that reveals the meeting action menu */}
                       <MenuButton
                         onClick={(event) => event.stopPropagation()}
                         className="relative flex items-center rounded-full p-1 text-gray-500 hover:text-gray-600"
@@ -504,6 +529,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                         <span className="sr-only">Open options</span>
                         <EllipsisHorizontalIcon aria-hidden="true" className="size-5" />
                       </MenuButton>
+                      {/* Fade/drop animation for the action menu */}
                       <Transition
                         as={Fragment}
                         enter="transition ease-out duration-100"
@@ -514,6 +540,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                         leaveTo="transform scale-95 opacity-0"
                       >
                          <MenuItems className="absolute right-0 z-10 mt-2 w-40 origin-top-right rounded-md bg-white py-1 text-sm text-gray-700 shadow-lg ring-1 ring-black/5 focus:outline-none">
+                          {/* Option to open the meeting in edit mode */}
                           <MenuItem>
                             {({ active, close }) => (
                               <button
@@ -532,6 +559,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                               </button>
                             )}
                           </MenuItem>
+                          {/* Option to cancel the meeting entirely */}
                           <MenuItem disabled={cancelMeeting.isPending}>
                             {({ active, close }) => (
                               <button
@@ -562,10 +590,13 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
           </ol>
         </div>
       </div>
+      {/* Meeting create/edit dialog */}
       <Transition show={isFormOpen} as={Fragment}>
         <Dialog as="div" className="relative z-50" onClose={closeForm}>
+          {/* Dimmed overlay behind the modal */}
           <DialogBackdrop className="fixed inset-0 bg-black/40" />
           <div className="fixed inset-0 flex items-center justify-center p-4">
+            {/* Animated wrapper for the dialog panel */}
             <TransitionChild
               enter="ease-out duration-200"
               enterFrom="translate-y-4 opacity-0 sm:translate-y-0 sm:scale-95"
@@ -583,6 +614,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                 </p>
                 {formError && <p className="mt-3 text-sm text-red-600">{formError}</p>}
                 <form className="mt-4 space-y-4" onSubmit={handleSubmit}>
+                  {/* Meeting title field */}
                   <div>
                     <label htmlFor="meeting-title" className="block text-sm font-medium text-gray-700">
                       Title
@@ -599,6 +631,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                       placeholder="e.g. Client consultation"
                     />
                   </div>
+                  {/* Scheduled date and time */}
                   <div>
                     <label htmlFor="meeting-datetime" className="block text-sm font-medium text-gray-700">
                       Date &amp; time
@@ -615,6 +648,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                       className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
+                  {/* Meeting mode selector updates available fields below */}
                   <div>
                     <label htmlFor="meeting-mode" className="block text-sm font-medium text-gray-700">
                       Meeting Type
@@ -642,6 +676,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                       ))}
                     </select>
                   </div>
+                  {/* Location entry for in-person or hybrid meetings */}
                   {showLocationField && (
                     <div>
                       <label htmlFor="meeting-location" className="block text-sm font-medium text-gray-700">
@@ -657,10 +692,11 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                         required={formState.mode !== 'ONLINE'}
                         className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         placeholder={getLocationPlaceholder(formState.mode)}
-                        // placeholder={formState.mode === 'HYBRID' ? 'Required' : 'Must have a location for in-person meetings'}
+                        
                       />
                     </div>
                   )}
+                  {/* Link entry for online or hybrid meetings */}
                   {showLinkField && (
                     <div>
                       <label htmlFor="meeting-link" className="block text-sm font-medium text-gray-700">
@@ -676,10 +712,11 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                         required={formState.mode !== 'IN_PERSON'}
                         className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         placeholder={getLinkPlaceholder(formState.mode)}
-                        // placeholder={formState.mode === 'HYBRID' ? 'Required' : 'Must have a link for online meetings'}
+                        
                       />
                     </div>
                   )}
+                  {/* Optional meeting notes */}
                   <div>
                     <label htmlFor="meeting-description" className="block text-sm font-medium text-gray-700">
                       Notes
@@ -696,6 +733,7 @@ const getLinkPlaceholder = (mode: MeetingMode) =>
                       placeholder="e.g. Meeting topic, related sources, attendence"
                     />
                   </div>
+                   {/* Dialog action buttons */}
                   <div className="flex justify-end gap-3 pt-2">
                     <button
                       type="button"

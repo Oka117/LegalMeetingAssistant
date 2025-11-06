@@ -76,6 +76,7 @@ export default function MainLayout({ children, user }: { children: ReactNode; us
 
   return (
     <>
+    {/* Mutable Sidebar component*/}
       <div>
         <Dialog open={sidebarOpen} onClose={setSidebarOpen} className={"relative z-50 lg:hidden"}>
           <DialogBackdrop

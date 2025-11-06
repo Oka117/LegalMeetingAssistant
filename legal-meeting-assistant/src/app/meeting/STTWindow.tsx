@@ -101,6 +101,9 @@ export default async function STTWindow({ meetingId }: STTWindowProps) {
           <TranscriptPanel meetingId={meeting.id} />
         </div>
         <div className="rounded-lg bg-white p-4 shadow-sm">
+          <TranscriptPanel2 meetingId={meeting.id} />
+        </div>
+        <div className="rounded-lg bg-white p-4 shadow-sm">
           <SummaryBoard meetingId={meeting.id} />
         </div>
       </div>

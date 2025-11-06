@@ -1,5 +1,5 @@
 "use client";
-
+// T3 default creating page(for testing post statement)
 import { useState } from "react";
 
 import { api } from "~/trpc/react";
