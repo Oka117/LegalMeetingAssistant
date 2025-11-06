@@ -24,7 +24,7 @@ This UniSA ICT Capstone Project **Legal Meeting Assistant**, a full-stack applic
 *   **System Dependencies:** T5/transformers and WhisperX benefit from `torch` CPU wheels; ensure build tooling (e.g., `build-essential`) is installed when compiling optional dependencies.
 
 ## :computer: Setup Instructions
-1.  **Clone the Repository:**
+### 1.  **Clone the Repository:**
     ```
     git clone https://github.com/Oka117/LegalMeetingAssistant.git
     cd LegalMeetingAssistant
@@ -38,7 +38,7 @@ python -m venv myenv
 ```
 
 ### 2. Activate virtual env
-```
+
 In windows:
 ```
 myenv\Scripts\activate
@@ -72,15 +72,17 @@ python manage.py runserver
 cd legal-meeting-assistant
 npm install
 ```
-### 2. Make prisma database migration
+### 2. Copy .env file
+```
+cp .env.example .env
+```
+
+### 3. Make prisma database migration
 ```
 npm run db:generate
 ```
 
-### 3. Copy .env file
-```
-cp .env.example .env
-```
+
 
 ### 4. Run frontend
 ```
