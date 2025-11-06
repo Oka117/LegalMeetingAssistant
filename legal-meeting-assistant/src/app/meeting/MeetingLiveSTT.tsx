@@ -186,16 +186,16 @@ export default function MeetingLiveSTT({
   const startRecording = async () => {
     try {
       // Get system voices
-      // const systemStream = await navigator.mediaDevices.getDisplayMedia({
-      //   audio: true,
-      //   video: true
-      // });
+      const systemStream = await navigator.mediaDevices.getDisplayMedia({
+        audio: true,
+        video: false
+      });
       // Get microphone voices
       const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
       // Merge both
       const stream = new MediaStream([
-        // ...systemStream.getAudioTracks(),
+        ...systemStream.getAudioTracks(),
         ...micStream.getAudioTracks(),
       ]);
 
