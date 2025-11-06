@@ -257,7 +257,7 @@ def get_summary(request, meeting_id: str):
 
 def make_suggestions(transcript_text: str):
     client = OpenAI(
-        api_key="sk-9ef5f33e128f4ae1b06cd569e81c9cd8",
+        api_key="sk-ff0e6748bec24748aa24109153feb5f7",
         base_url="https://api.deepseek.com/v1"
     )
 
@@ -330,13 +330,13 @@ Return EXACTLY this JSON structure with no other content:
                     "content": f"""Please analyze this conversation and provide suggestions:
 
 # chat_history
-{transcript_text[:2000]}
+{transcript_text[:4000]}
 
 """
                 }
             ],
-            temperature=0.7,
-            max_tokens=2000
+            temperature=0.35,
+            max_tokens=4000
         )
 
         full_response = response.choices[0].message.content
